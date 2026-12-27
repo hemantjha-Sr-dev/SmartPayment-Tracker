@@ -79,7 +79,7 @@ export async function deleteClientAction(id: string): Promise<ClientResult> {
         ok: false,
         error: `This client has ${invoices} invoice${invoices === 1 ? "" : "s"}, so it can't be deleted.`,
       }
-    await db.client.delete({ where: { id } })
+    await db.client.deleteMany({ where: { id, userId } })
     revalidatePath("/", "layout") // the clients list lives in the app layout, shared by every page
     return { ok: true }
   } catch (e) {

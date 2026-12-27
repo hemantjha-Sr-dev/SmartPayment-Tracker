@@ -1,5 +1,6 @@
 "use client"
 
+import { openAmount } from "@/lib/data-helpers"
 import { ArrowDownRightIcon, ArrowUpRightIcon } from "lucide-react"
 
 import { formatINR } from "@/lib/format"
@@ -74,7 +75,7 @@ export function remindOnWhatsApp(inv: Invoice, client: Client | undefined) {
   const phone = digits.length === 10 ? `91${digits}` : digits
   const link = `${window.location.origin}/invoice/${inv.publicId}`
   const text =
-    `Hi ${client?.name ?? ""}, a gentle reminder that invoice ${inv.id} for ${formatINR(inv.amount)} ` +
+    `Hi ${client?.name ?? ""}, a gentle reminder that invoice ${inv.id} for ${formatINR(openAmount(inv))} ` +
     `is ${dueText(inv)}. You can view and pay it here: ${link}`
   window.open(
     `https://wa.me/${phone}?text=${encodeURIComponent(text)}`,

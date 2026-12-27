@@ -11,10 +11,7 @@ export const authConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const loggedIn = !!auth?.user
-      const isAuthPage =
-        nextUrl.pathname === "/login" || nextUrl.pathname === "/signup"
       const isPublic = PUBLIC_PREFIXES.some((p) => nextUrl.pathname.startsWith(p))
-      if (isAuthPage && loggedIn) return Response.redirect(new URL("/", nextUrl))
       return isPublic || loggedIn // false -> redirected to /login
     },
     jwt({ token, user }) {

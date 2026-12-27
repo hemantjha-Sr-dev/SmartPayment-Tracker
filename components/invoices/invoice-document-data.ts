@@ -1,5 +1,5 @@
 import type { InvoiceDocumentProps } from "@/components/invoices/invoice-document"
-import { getInvoiceLineItems, isIntraState } from "@/lib/data-helpers"
+import { getInvoiceLineItems, isIntraState, receivedAmount } from "@/lib/data-helpers"
 import { calculateInvoice } from "@/lib/invoice-calc"
 import type { Business, Client, Invoice } from "@/lib/types"
 
@@ -23,5 +23,6 @@ export function toDocumentProps(
     intraState,
     notes: inv.notes,
     paidDate: inv.paidDate,
+    received: receivedAmount(inv),
   }
 }

@@ -20,7 +20,7 @@ export default async function PublicInvoicePage({
     where: { publicId: decodeURIComponent(publicId) },
     include: {
       ...invoiceInclude,
-      client: { select: { id: true, name: true, email: true, phone: true, gstin: true, state: true } },
+      client: { select: { id: true, name: true, email: true, gstin: true, state: true } },
       user: { select: { name: true, email: true, phone: true, business: true } },
     },
   })
@@ -29,7 +29,7 @@ export default async function PublicInvoicePage({
     <main className="min-h-svh bg-muted/40 p-4 sm:p-8 print:bg-white print:p-0">
       <PublicInvoiceView
         invoice={found ? toUiInvoice(found) : null}
-        client={found?.client}
+        client={found ? { ...found.client, phone: "" } : undefined} // phone is not shown, so not sent
         business={found ? toUiBusiness(found.user.business, found.user).business : null}
       />
     </main>

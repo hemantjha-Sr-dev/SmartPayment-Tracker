@@ -1,5 +1,6 @@
 "use client"
 
+import { openAmount } from "@/lib/data-helpers"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -204,7 +205,7 @@ export function InvoicesView({ initialTab = "all" }: { initialTab?: Tab }) {
   // Summary strip: totals over every invoice; clicking one filters the list.
   const sumOf = (f: (i: Invoice) => boolean) => {
     const l = list.filter(f)
-    return { amount: l.reduce((t, i) => t + i.amount, 0), count: l.length }
+    return { amount: l.reduce((t, i) => t + openAmount(i), 0), count: l.length }
   }
   const summary: { tab: Tab; label: string; tone: string; data: ReturnType<typeof sumOf> }[] = [
     { tab: "unpaid", label: "Outstanding", tone: "bg-warning", data: sumOf((i) => i.status === "sent" || i.status === "overdue") },

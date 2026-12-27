@@ -1,5 +1,6 @@
 "use client"
 
+import { openAmount } from "@/lib/data-helpers"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -138,7 +139,7 @@ export function InvoicesMobile({
   // Summary is over every invoice, not the filtered ones.
   const outstanding = list.filter((i) => i.status === "sent" || i.status === "overdue")
   const overdue = list.filter((i) => i.status === "overdue")
-  const sum = (l: Invoice[]) => l.reduce((n, i) => n + i.amount, 0)
+  const sum = (l: Invoice[]) => l.reduce((n, i) => n + openAmount(i), 0)
 
   // Newest month first; unpaid first inside each month.
   const sorted = [...filtered].sort(
@@ -189,7 +190,7 @@ export function InvoicesMobile({
     const c = getClient(inv.clientId)
     if (!c) return null
     const late = inv.status === "overdue"
-    const msg = `Hi ${titleCase(c.name)}, a friendly reminder: invoice ${inv.id} for ${formatINR(inv.amount)} ${late ? "was due on" : "is due on"} ${formatDate(inv.dueDate)}. Please pay at your earliest convenience. Thank you! - ${business.name}`
+    const msg = `Hi ${titleCase(c.name)}, a friendly reminder: invoice ${inv.id} for ${formatINR(openAmount(inv))} ${late ? "was due on" : "is due on"} ${formatDate(inv.dueDate)}. Please pay at your earliest convenience. Thank you! - ${business.name}`
     return `https://wa.me/91${c.phone}?text=${encodeURIComponent(msg)}`
   }
 

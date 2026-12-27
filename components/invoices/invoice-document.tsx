@@ -34,6 +34,8 @@ export type InvoiceDocumentProps = {
   notes?: string
   /** Paid invoices show the paid date instead of "due in X days". */
   paidDate?: string
+  /** Rupees received so far (part payments). */
+  received?: number
   className?: string
 }
 
@@ -104,6 +106,7 @@ export function InvoiceDocument({
   intraState,
   notes,
   paidDate,
+  received = 0,
   className,
 }: InvoiceDocumentProps) {
   const dash = <span className="text-muted-foreground/70">—</span>
@@ -113,6 +116,8 @@ export function InvoiceDocument({
   const late = status === "overdue" || (status !== "paid" && !!dueDate && daysFromToday(dueDate) < 0)
   const hint = dueLine(status, dueDate, paidDate)
   const bank = business.bank
+  const duePaise = Math.max(0, totals.totalPaise - received * 100)
+  const partPaid = status !== "paid" && received > 0
 
   return (
     <article
@@ -165,7 +170,7 @@ export function InvoiceDocument({
               {status === "paid" ? "Amount paid" : "Amount due"}
             </p>
             <p className="text-3xl font-bold tracking-tight text-primary tabular-nums">
-              {formatPaise(totals.totalPaise)}
+              {formatPaise(status === "paid" ? totals.totalPaise : duePaise)}
             </p>
           </div>
           <div>
@@ -331,6 +336,12 @@ export function InvoiceDocument({
               <dt>Total</dt>
               <dd className="tabular-nums">{formatPaise(totals.totalPaise)}</dd>
             </div>
+            {partPaid && (
+              <>
+                <Row label="Received" value={`− ${formatPaise(received * 100)}`} />
+                <Row label="Balance due" value={formatPaise(duePaise)} />
+              </>
+            )}
           </dl>
           <p className="text-right text-xs text-muted-foreground">
             <span className="font-medium text-foreground">Amount in words: </span>
@@ -340,11 +351,11 @@ export function InvoiceDocument({
 
         {/* Payment */}
         <section className="grid gap-5 rounded-xl bg-muted p-5 break-inside-avoid @lg/invoice:grid-cols-[auto_1fr_1fr]">
-          {business.upiId && status !== "paid" && totals.totalPaise > 0 && (
+          {business.upiId && status !== "paid" && duePaise > 0 && (
             <div className="flex flex-col items-center gap-1.5">
               <div className="rounded-lg bg-white p-2 ring-1 ring-black/5">
                 <QRCodeSVG
-                  value={upiLink(business, number, totals.totalPaise)}
+                  value={upiLink(business, number, duePaise)}
                   size={104}
                   level="M"
                   fgColor="#18181B"
@@ -352,7 +363,7 @@ export function InvoiceDocument({
                 />
               </div>
               <p className="text-xs text-muted-foreground tabular-nums">
-                Scan to pay {formatPaise(totals.totalPaise)}
+                Scan to pay {formatPaise(duePaise)}
               </p>
             </div>
           )}

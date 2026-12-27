@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { auth } from "@/auth"
+import type { Prisma } from "@/generated/prisma/client"
 import { db } from "@/lib/db"
 import { isIntraState } from "@/lib/data-helpers"
 import { calculateInvoice, paiseToRupees } from "@/lib/invoice-calc"
@@ -14,6 +15,7 @@ import {
   type InvoiceFormValues,
 } from "@/lib/invoice-validation"
 import { todayISO } from "@/lib/today"
+import { PAYMENT_MODES, type PaymentMode } from "@/lib/types"
 
 export type InvoiceResult<T = object> = ({ ok: true } & T) | { ok: false; error: string }
 
@@ -121,19 +123,26 @@ export async function updateInvoiceAction(
 ): Promise<InvoiceResult<{ sent: boolean }>> {
   const uid = await userId()
   if (!uid) return SIGNED_OUT
-  const existing = await db.invoice.findUnique({ where: { userId_number: { userId: uid, number } } })
+  const existing = await db.invoice.findUnique({
+    where: { userId_number: { userId: uid, number } },
+    include: { payments: { select: { amount: true } } },
+  })
   if (!existing) return { ok: false, error: "Invoice not found." }
   if (existing.status === "paid") return { ok: false, error: "Paid invoices can't be edited." }
   // Only a draft that stays a draft may be incomplete.
   const prepared = await prepare(uid, values, sendNow || existing.status !== "draft")
   if (!prepared.data) return { ok: false, error: prepared.error ?? "Invalid invoice." }
 
+  const received = existing.payments.reduce((t, p) => t + p.amount, 0)
+  if (received > 0 && prepared.data.amount <= received)
+    return { ok: false, error: `₹${received} is already received, so the total must be more than that.` }
+
   const sent = sendNow && existing.status === "draft"
   try {
     await db.$transaction([
       db.invoiceLineItem.deleteMany({ where: { invoiceId: existing.id } }),
       db.invoice.update({
-        where: { id: existing.id },
+        where: { id: existing.id, userId: uid },
         data: {
           ...prepared.data,
           status: sent ? "sent" : existing.status,
@@ -149,7 +158,16 @@ export async function updateInvoiceAction(
   }
 }
 
-/** Mark paid, send a draft, or undo a mark-paid (pass the previous status and paid date). */
+/** The invoice with its payments, row-locked so two payments at once can't overshoot the total. */
+async function lockInvoice(tx: Prisma.TransactionClient, uid: string, number: string) {
+  await tx.$queryRaw`SELECT 1 FROM "Invoice" WHERE "userId" = ${uid} AND "number" = ${number} FOR UPDATE`
+  return tx.invoice.findUnique({
+    where: { userId_number: { userId: uid, number } },
+    include: { payments: { orderBy: { createdAt: "desc" } } },
+  })
+}
+
+/** Mark paid, send a draft, or undo a mark-paid (pass the previous status). */
 export async function setInvoiceStatusAction(
   number: string,
   status: "draft" | "sent" | "paid",
@@ -158,19 +176,72 @@ export async function setInvoiceStatusAction(
   const uid = await userId()
   if (!uid) return SIGNED_OUT
   try {
-    const { count } = await db.invoice.updateMany({
-      where: { userId: uid, number },
-      data: {
-        status,
-        paidDate: status === "paid" ? asDate(paidDate ?? todayISO()) : null,
-      },
+    const error = await db.$transaction(async (tx) => {
+      const inv = await lockInvoice(tx, uid, number)
+      if (!inv) return "Invoice not found."
+      if (inv.status === status) return null
+      const received = inv.payments.reduce((t, p) => t + p.amount, 0)
+      const date = asDate(paidDate ?? todayISO())
+      if (status === "paid") {
+        if (inv.status !== "sent") return "Send the invoice before marking it paid."
+        // Whatever is still due is recorded as one payment.
+        if (inv.amount > received)
+          await tx.payment.create({
+            data: { userId: uid, invoiceId: inv.id, amount: inv.amount - received, date, mode: "other" },
+          })
+      } else if (inv.status === "paid") {
+        // Undo: take back the payment that completed the invoice.
+        if (status === "draft") return "A paid invoice can't go back to draft."
+        if (inv.payments[0]) await tx.payment.delete({ where: { id: inv.payments[0].id } })
+      } else if (status === "draft" && received > 0) {
+        return "An invoice with payments can't go back to draft."
+      }
+      await tx.invoice.update({
+        where: { id: inv.id, userId: uid },
+        data: { status, paidDate: status === "paid" ? date : null },
+      })
+      return null
     })
-    if (count === 0) return { ok: false, error: "Invoice not found." }
+    if (error) return { ok: false, error }
     refresh()
     return { ok: true }
   } catch (e) {
     console.error("[invoices] status failed:", e)
     return { ok: false, error: "Couldn't update the invoice. Please try again." }
+  }
+}
+
+/** Records a full or part payment; the invoice turns paid once nothing is left to pay. */
+export async function addPaymentAction(
+  number: string,
+  input: { amount: string; date: string; mode: PaymentMode }
+): Promise<InvoiceResult> {
+  const uid = await userId()
+  if (!uid) return SIGNED_OUT
+  const amount = Number(input.amount)
+  if (!Number.isInteger(amount) || amount <= 0) return { ok: false, error: "Enter the amount in whole rupees." }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || Number.isNaN(asDate(input.date).getTime()) || input.date > todayISO())
+    return { ok: false, error: "Pick a payment date that isn't in the future." }
+  if (!PAYMENT_MODES.includes(input.mode)) return { ok: false, error: "Choose how it was paid." }
+  try {
+    const error = await db.$transaction(async (tx) => {
+      const inv = await lockInvoice(tx, uid, number)
+      if (!inv) return "Invoice not found."
+      if (inv.status !== "sent") return "Payments can only be added to an unpaid, sent invoice."
+      const due = inv.amount - inv.payments.reduce((t, p) => t + p.amount, 0)
+      if (amount > due) return `Only ₹${due} is left to pay.`
+      const date = asDate(input.date)
+      await tx.payment.create({ data: { userId: uid, invoiceId: inv.id, amount, date, mode: input.mode } })
+      if (amount === due)
+        await tx.invoice.update({ where: { id: inv.id, userId: uid }, data: { status: "paid", paidDate: date } })
+      return null
+    })
+    if (error) return { ok: false, error }
+    refresh()
+    return { ok: true }
+  } catch (e) {
+    console.error("[invoices] payment failed:", e)
+    return { ok: false, error: "Couldn't record the payment. Please try again." }
   }
 }
 

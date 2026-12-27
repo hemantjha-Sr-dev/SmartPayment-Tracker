@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { MonthTotals } from "@/components/dashboard/month-totals"
 import { CircleCheckIcon, SearchIcon } from "lucide-react"
 import { Bar, BarChart, Cell, LabelList, XAxis } from "recharts"
 
@@ -127,6 +128,8 @@ export function MobileHome() {
           <MobileAccountMenu className="size-11" />
         </div>
       </header>
+
+      <MonthTotals />
 
       <Card className="gap-3 [--card-spacing:--spacing(4)]">
         <CardContent className="flex flex-col gap-3">

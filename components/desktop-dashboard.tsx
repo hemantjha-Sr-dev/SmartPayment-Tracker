@@ -1,5 +1,6 @@
 "use client"
 
+import { openAmount } from "@/lib/data-helpers"
 import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
@@ -28,6 +29,7 @@ import {
 import { formatINR, formatINRCompact } from "@/lib/format"
 import { useData } from "@/components/data-provider"
 import { useMarkPaid } from "@/components/invoices/use-mark-paid"
+import { MonthTotals } from "@/components/dashboard/month-totals"
 import type { Invoice } from "@/lib/types"
 import { useUser } from "@/components/user-provider"
 import { cn, titleCase } from "@/lib/utils"
@@ -149,7 +151,7 @@ function ageBuckets(unpaid: Invoice[], daysFromToday: (iso: string) => number): 
   for (const inv of unpaid) {
     const late = -daysFromToday(inv.dueDate)
     const i = late <= 0 ? 0 : late <= 30 ? 1 : late <= 60 ? 2 : 3
-    b[i].amount += inv.amount
+    b[i].amount += openAmount(inv)
     b[i].count += 1
   }
   return b
@@ -217,7 +219,7 @@ function NeedsAttention({
           <span className={late ? "text-destructive" : undefined}>{dueText(inv)}</span>
         </span>
       </Link>
-      <span className="text-sm font-semibold tabular-nums">{formatINR(inv.amount)}</span>
+      <span className="text-sm font-semibold tabular-nums">{formatINR(openAmount(inv))}</span>
       <div className="flex items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => remindOnWhatsApp(inv, getClient(inv.clientId))}>
           <SendIcon /> Remind
@@ -272,7 +274,7 @@ export function DesktopDashboard() {
   )
   const tot = (st: Filter) => {
     const l = invoices.filter((i) => i.status === st)
-    return { amount: l.reduce((t, i) => t + i.amount, 0), count: l.length }
+    return { amount: l.reduce((t, i) => t + openAmount(i), 0), count: l.length }
   }
   const s = {
     revenue: tot("paid"),
@@ -323,6 +325,8 @@ export function DesktopDashboard() {
           </SelectContent>
         </Select>
       </div>
+
+      <MonthTotals />
 
       <NeedsAttention items={attention} onMarkPaid={markPaid} />
 
@@ -425,7 +429,7 @@ export function DesktopDashboard() {
                     </span>{" "}
                     <span className="text-xs text-muted-foreground">{dueText(nextDue)}</span>
                   </span>
-                  <span className="font-semibold tabular-nums">{inr(nextDue.amount)}</span>
+                  <span className="font-semibold tabular-nums">{inr(openAmount(nextDue))}</span>
                 </Link>
               ) : (
                 <p className="text-muted-foreground">No upcoming due dates.</p>

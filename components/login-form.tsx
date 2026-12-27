@@ -24,6 +24,7 @@ export function LoginForm({
   className,
   created,
   defaultEmail,
+  initialError,
   features,
   ...props
 }: React.ComponentProps<"div"> & {
@@ -31,11 +32,21 @@ export function LoginForm({
   /** Just signed up: show a note and start with the email filled in. */
   created?: boolean
   defaultEmail?: string
+  initialError?: string
 }) {
   const router = useRouter()
   const [showPassword, setShowPassword] = React.useState(false)
   const [pending, setPending] = React.useState(false)
   const [redirecting, setRedirecting] = React.useState(false)
+
+  // Every logout lands here: drop all caches except the static offline page.
+  React.useEffect(() => {
+    if (!("caches" in window)) return
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => !k.startsWith("offline-")).map((k) => caches.delete(k))))
+      .catch(() => {})
+  }, [])
 
   // Warm up the dashboard so it opens instantly after login.
   React.useEffect(() => {
@@ -45,7 +56,7 @@ export function LoginForm({
     email?: string
     password?: string
     form?: string
-  }>({})
+  }>({ form: initialError })
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

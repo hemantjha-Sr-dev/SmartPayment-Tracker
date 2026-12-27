@@ -14,6 +14,7 @@ type Row = {
   status: Invoice["status"]
   amount: number
   notes: string | null
+  payments: { amount: number; date: Date; mode: Invoice["payments"][number]["mode"] }[]
   lineItems: {
     description: string
     hsn: string | null
@@ -24,7 +25,13 @@ type Row = {
   }[]
 }
 
-export const invoiceInclude = { lineItems: { orderBy: { position: "asc" as const } } }
+export const invoiceInclude = {
+  lineItems: { orderBy: { position: "asc" as const } },
+  payments: {
+    orderBy: [{ date: "asc" as const }, { createdAt: "asc" as const }],
+    select: { amount: true, date: true, mode: true },
+  },
+}
 
 /** Database row -> the shape the UI uses. The invoice number doubles as its id (it is unique per user and is what the URLs use). */
 export function toUiInvoice(row: Row, today = todayISO()): Invoice {
@@ -41,6 +48,7 @@ export function toUiInvoice(row: Row, today = todayISO()): Invoice {
     status,
     amount: row.amount,
     notes: row.notes ?? undefined,
+    payments: row.payments.map((p) => ({ amount: p.amount, date: iso(p.date), mode: p.mode })),
     lineItems: row.lineItems.map(
       (li): InvoiceLineItem => ({
         description: li.description,
