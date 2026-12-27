@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-/** Paylane mark: violet rounded square, white "P" whose stem runs on into two lane lines. */
+/** Paylane mark: blue rounded square, white "P" whose stem runs on into two lane lines. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg
@@ -8,8 +8,8 @@ export function LogoMark({ className }: { className?: string }) {
       aria-hidden
       className={cn("size-8 shrink-0", className)}
     >
-      <rect width="64" height="64" rx="16" fill="#6D5BF0" />
-      <g fill="#fff">
+      <rect width="64" height="64" rx="16" className="fill-primary" />
+      <g className="fill-primary-foreground">
         <rect x="19" y="11" width="9" height="30" />
         <rect x="19" y="36" width="3.6" height="18" rx="0.8" />
         <rect x="24.4" y="36" width="3.6" height="18" rx="0.8" />
@@ -17,7 +17,7 @@ export function LogoMark({ className }: { className?: string }) {
       <path
         d="M23.5 15.25H34.5a9 9 0 0 1 0 18H23.5"
         fill="none"
-        stroke="#fff"
+        className="stroke-primary-foreground"
         strokeWidth="8.5"
         strokeLinejoin="round"
       />

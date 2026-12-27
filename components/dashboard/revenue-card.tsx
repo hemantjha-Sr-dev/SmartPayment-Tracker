@@ -50,15 +50,15 @@ function lastMonths(n: number, invoices: Invoice[], today: string): Point[] {
   })
 }
 
-/** This month in 6 buckets of 5 days (1–5, 6–10 … 26–end), so a 30-day month is 6 × 5. */
+/** This month in 6-day buckets: 1–6, 7–12, 13–18, 19–24, 25–end. */
 function dayBuckets(invoices: Invoice[], today: string): Point[] {
   const [y, m] = today.split("-").map(Number)
   const key = `${y}-${String(m).padStart(2, "0")}`
   const lastDay = new Date(y, m, 0).getDate()
   const month = new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "numeric" })
-  return Array.from({ length: 6 }, (_, k) => {
-    const from = k * 5 + 1
-    const to = k === 5 ? lastDay : from + 4
+  return Array.from({ length: 5 }, (_, k) => {
+    const from = k * 6 + 1
+    const to = k === 4 ? lastDay : from + 5
     const inRange = invoices.filter((i) => {
       if (i.status === "draft" || !i.issueDate.startsWith(key)) return false
       const day = Number(i.issueDate.slice(8, 10))
@@ -105,7 +105,7 @@ function RevenueTooltip({
 }
 
 export function RevenueCard({ className }: { className?: string }) {
-  const [period, setPeriod] = React.useState<Period>("6M")
+  const [period, setPeriod] = React.useState<Period>("1M")
   const { invoices, today } = useData()
   const data =
     period === "1M"
@@ -184,7 +184,7 @@ export function RevenueCard({ className }: { className?: string }) {
             fill="var(--primary)"
             radius={[8, 8, 0, 0]}
             maxBarSize={period === "1Y" ? 28 : 48}
-            minPointSize={4}
+            minPointSize={(v) => (v ? 4 : 0)}
             isAnimationActive={false}
           />
         </BarChart>

@@ -24,10 +24,10 @@ export function ClientActions({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        aria-label={`Actions for ${client.name}`}
         render={<Button variant="ghost" size="icon" />}
       >
         <MoreHorizontalIcon />
-        <span className="sr-only">Actions for {client.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36">
         <DropdownMenuItem onClick={() => onEdit(client)}>

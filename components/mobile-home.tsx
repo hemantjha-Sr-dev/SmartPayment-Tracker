@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { MonthTotals } from "@/components/dashboard/month-totals"
 import { CircleCheckIcon, SearchIcon } from "lucide-react"
-import { Bar, BarChart, Cell, LabelList, XAxis } from "recharts"
+import { Bar, BarChart, LabelList, XAxis } from "recharts"
 
 import { ClientAvatar } from "@/components/client-avatar"
 import { Logo } from "@/components/logo"
@@ -157,17 +157,11 @@ export function MobileHome() {
               />
               <Bar
                 dataKey="collected"
+                fill="var(--primary)"
                 radius={6}
-                minPointSize={4}
+                minPointSize={(v) => (v ? 4 : 0)}
                 isAnimationActive={false}
               >
-                {months.map((m, i) => (
-                  <Cell
-                    key={m.month + i}
-                    fill={m.collected > 0 ? "var(--primary)" : "var(--muted-foreground)"}
-                    fillOpacity={m.collected > 0 ? 1 : 0.2}
-                  />
-                ))}
                 <LabelList
                   dataKey="collected"
                   position="top"

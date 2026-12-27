@@ -3,11 +3,11 @@
 import * as React from "react"
 import Link from "next/link"
 import {
-  CheckIcon,
   ChevronRightIcon,
   EyeIcon,
   MoreHorizontalIcon,
   SendIcon,
+  CircleCheckIcon,
 } from "lucide-react"
 
 import { ClientAvatar } from "@/components/client-avatar"
@@ -41,9 +41,9 @@ const statusUi: Record<
   Exclude<InvoiceStatus, "draft">,
   { label: string; dot: string; text: string; bg: string }
 > = {
-  paid: { label: "Paid", dot: "bg-success", text: "text-success", bg: "bg-success/10" },
-  sent: { label: "Pending", dot: "bg-warning", text: "text-warning", bg: "bg-warning/10" },
-  overdue: { label: "Overdue", dot: "bg-destructive", text: "text-destructive", bg: "bg-destructive/10" },
+  paid: { label: "Paid", dot: "bg-success", text: "text-success", bg: "bg-success-soft" },
+  sent: { label: "Pending", dot: "bg-warning", text: "text-warning", bg: "bg-warning-soft" },
+  overdue: { label: "Overdue", dot: "bg-destructive", text: "text-destructive", bg: "bg-destructive-soft" },
 }
 
 const shortDate = (iso: string) =>
@@ -224,7 +224,7 @@ export function RecentInvoicesCard({
                 )}
                 {open && (
                   <RowAction label="Mark paid" onClick={() => onMarkPaid(inv)}>
-                    <CheckIcon />
+                    <CircleCheckIcon />
                   </RowAction>
                 )}
               </div>
@@ -261,7 +261,7 @@ export function RecentInvoicesCard({
                   )}
                   {open && (
                     <DropdownMenuItem onClick={() => onMarkPaid(inv)}>
-                      <CheckIcon /> Mark paid
+                      <CircleCheckIcon /> Mark paid
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>

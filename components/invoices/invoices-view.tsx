@@ -104,7 +104,7 @@ function DueCell({ inv }: { inv: Invoice }) {
       {hint && (
         <span
           className={
-            late ? "text-xs text-destructive/80" : "text-xs text-muted-foreground"
+            late ? "text-xs text-destructive" : "text-xs text-muted-foreground"
           }
         >
           {hint}
@@ -235,7 +235,7 @@ export function InvoicesView({ initialTab = "all" }: { initialTab?: Tab }) {
         </div>
         <Link
           href="/dashboard/invoices/new"
-          className={buttonVariants({ className: "max-md:hidden" })}
+          className={buttonVariants({ variant: list.length ? "default" : "outline", className: "max-md:hidden" })}
         >
           <PlusIcon />
           New invoice

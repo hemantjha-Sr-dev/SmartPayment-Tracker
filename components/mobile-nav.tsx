@@ -4,9 +4,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   FileTextIcon,
-  HomeIcon,
+  LayoutDashboardIcon,
   PlusIcon,
-  SettingsIcon,
+  Settings2Icon,
   UsersIcon,
 } from "lucide-react"
 
@@ -17,10 +17,10 @@ import { cn } from "@/lib/utils"
 const NEW_INVOICE = "/dashboard/invoices/new"
 
 const tabs = [
-  { title: "Home", url: "/", icon: HomeIcon },
+  { title: "Home", url: "/", icon: LayoutDashboardIcon },
   { title: "Invoices", url: "/dashboard/invoices", icon: FileTextIcon },
   { title: "Clients", url: "/dashboard/clients", icon: UsersIcon },
-  { title: "Settings", url: "/dashboard/settings", icon: SettingsIcon },
+  { title: "Settings", url: "/dashboard/settings", icon: Settings2Icon },
 ]
 
 function isActive(pathname: string, url: string) {
@@ -59,7 +59,7 @@ export function MobileNav() {
               className: "-mt-5 size-14 rounded-full shadow-lg ring-4 ring-card max-md:size-14",
             })}
           >
-            <PlusIcon className="size-6" />
+            <PlusIcon className="size-5" />
           </Link>
         </li>
         {tabs.slice(2).map((t) => (
@@ -78,7 +78,7 @@ function TabLink({
 }: {
   title: string
   url: string
-  icon: typeof HomeIcon
+  icon: typeof LayoutDashboardIcon
   active: boolean
 }) {
   return (
@@ -88,7 +88,7 @@ function TabLink({
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors",
-          active ? "text-primary" : "text-muted-foreground active:text-foreground"
+          active ? "rounded-2xl bg-primary-soft text-primary" : "text-muted-foreground active:text-foreground"
         )}
       >
         <Icon className="size-5" />

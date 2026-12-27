@@ -17,12 +17,12 @@ const config: Record<
   sent: {
     label: "Pending",
     variant: "secondary",
-    className: "bg-warning/10 text-warning",
+    className: "bg-warning-soft text-warning",
   },
   paid: {
     label: "Paid",
     variant: "secondary",
-    className: "bg-success/10 text-success",
+    className: "bg-success-soft text-success",
   },
   overdue: { label: "Overdue", variant: "destructive" },
 }
@@ -65,9 +65,9 @@ export function InvoiceStatusDot({ status }: { status: InvoiceStatus }) {
 
 const pillBg: Record<InvoiceStatus, string> = {
   draft: "bg-muted",
-  sent: "bg-warning/10",
-  paid: "bg-success/10",
-  overdue: "bg-destructive/10",
+  sent: "bg-warning-soft",
+  paid: "bg-success-soft",
+  overdue: "bg-destructive-soft",
 }
 
 /** Soft pill with a leading dot, for list rows. */

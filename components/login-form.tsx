@@ -98,7 +98,7 @@ export function LoginForm({
             {created && (
               <p
                 role="status"
-                className="rounded-lg bg-success/10 px-3 py-2 text-center text-sm text-success"
+                className="rounded-lg bg-success-soft px-3 py-2 text-center text-sm text-success"
               >
                 Account created. Log in with your new email and password.
               </p>

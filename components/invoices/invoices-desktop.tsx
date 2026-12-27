@@ -5,12 +5,9 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
-  AlertTriangleIcon,
   ArrowDownIcon,
   ArrowUpDownIcon,
   ArrowUpIcon,
-  CheckCircle2Icon,
-  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   DownloadIcon,
@@ -20,7 +17,9 @@ import {
   PlusIcon,
   SearchIcon,
   SendIcon,
-  WalletIcon,
+  ReceiptIndianRupeeIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
 } from "lucide-react"
 import type { DateRange } from "react-day-picker"
 
@@ -235,10 +234,10 @@ export function InvoicesDesktop({
     iconCls: string
     data: ReturnType<typeof sumOf>
   }[] = [
-    { tab: "unpaid", label: "Outstanding", icon: WalletIcon, iconCls: "bg-warning/10 text-warning", data: sumOf((i) => i.status === "sent" || i.status === "overdue") },
-    { tab: "overdue", label: "Overdue", icon: AlertTriangleIcon, iconCls: "bg-destructive/10 text-destructive", data: sumOf((i) => i.status === "overdue") },
-    { tab: "paid", label: "Paid", icon: CheckCircle2Icon, iconCls: "bg-success/10 text-success", data: sumOf((i) => i.status === "paid") },
-    { tab: "draft", label: "Draft", icon: PenLineIcon, iconCls: "bg-muted text-muted-foreground", data: sumOf((i) => i.status === "draft") },
+    { tab: "unpaid", label: "Outstanding", icon: ReceiptIndianRupeeIcon, iconCls: "bg-primary-soft text-primary", data: sumOf((i) => i.status === "sent" || i.status === "overdue") },
+    { tab: "overdue", label: "Overdue", icon: CircleAlertIcon, iconCls: "bg-destructive-soft text-destructive", data: sumOf((i) => i.status === "overdue") },
+    { tab: "paid", label: "Paid", icon: CircleCheckIcon, iconCls: "bg-success-soft text-success", data: sumOf((i) => i.status === "paid") },
+    { tab: "draft", label: "Draft", icon: PenLineIcon, iconCls: "bg-primary-soft text-primary", data: sumOf((i) => i.status === "draft") },
   ]
 
   return (
@@ -251,7 +250,7 @@ export function InvoicesDesktop({
             {list.length} {list.length === 1 ? "invoice" : "invoices"}
           </span>
         </div>
-        <Link href="/dashboard/invoices/new" className={buttonVariants()}>
+        <Link href="/dashboard/invoices/new" className={buttonVariants({ variant: list.length ? "default" : "outline" })}>
           <PlusIcon />
           New invoice
         </Link>
@@ -270,12 +269,12 @@ export function InvoicesDesktop({
               onClick={() => change(setTab)(active ? "all" : c.tab)}
               className={cn(
                 "flex items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring",
-                active && "border-primary bg-primary/5 ring-1 ring-primary",
+                active && "border-primary bg-primary-soft ring-1 ring-primary",
                 zero && !active && "opacity-60"
               )}
             >
               <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", zero ? "bg-muted text-muted-foreground" : c.iconCls)}>
-                <c.icon className="size-4" />
+                <c.icon className="size-5" />
               </span>
               <span className="min-w-0">
                 <span className="block text-xs text-muted-foreground">{c.label}</span>
@@ -438,7 +437,7 @@ export function InvoicesDesktop({
                           )}
                           {unpaid && (
                             <QuickAction label="Mark paid" onClick={() => markPaid(inv)}>
-                              <CheckIcon />
+                              <CircleCheckIcon />
                             </QuickAction>
                           )}
                         </div>

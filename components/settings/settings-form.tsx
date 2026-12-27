@@ -4,7 +4,7 @@ import * as React from "react"
 import { usePathname, useRouter } from "next/navigation"
 import {
   Building2Icon,
-  CheckCircle2Icon,
+  CircleCheckIcon,
   EyeIcon,
   FileTextIcon,
   LandmarkIcon,
@@ -243,11 +243,11 @@ export function SettingsForm() {
             className={cn(
               "flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors",
               tab === n.value
-                ? "bg-primary/10 font-medium text-primary"
+                ? "bg-primary-soft font-medium text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
-            <n.icon className="size-4 shrink-0" />
+            <n.icon className="size-5 shrink-0" />
             <span className="flex flex-1 flex-col">
               {n.label}
               <span className="text-xs font-normal text-muted-foreground">{n.hint}</span>
@@ -691,7 +691,7 @@ function GstinField({
       />
       {status.kind === "ok" ? (
         <p className="flex items-center gap-1.5 text-xs text-success">
-          <CheckCircle2Icon className="size-3.5" /> Valid format, matches {status.state}
+          <CircleCheckIcon className="size-3.5" /> Valid format, matches {status.state}
         </p>
       ) : status.kind === "invalid-format" ? (
         <FieldError>Not a valid GSTIN format, e.g. 29AAAPJ1234A1Z5.</FieldError>
@@ -713,8 +713,11 @@ function GstinField({
 
 /** The top of an invoice, drawn from the form values as you type. Always light paper. */
 function InvoiceHeaderPreview({ values, number }: { values: SettingsFormValues; number: string }) {
+  const { business } = useData()
   return (
-    <div className="invoice-paper overflow-hidden rounded-2xl bg-card text-sm text-foreground shadow-sm ring-1 ring-black/5">
+    <div
+      style={{ "--primary": business.design.brandColor } as React.CSSProperties}
+      className="invoice-paper overflow-hidden rounded-2xl bg-card text-sm text-foreground shadow-sm ring-1 ring-black/5">
       <div className="h-1.5 bg-primary" />
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
@@ -751,7 +754,7 @@ function LogoBadge({ logo, name, className }: { logo: string; name: string; clas
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary/10 font-semibold text-primary",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-soft font-semibold text-primary",
         className
       )}
     >
@@ -828,7 +831,7 @@ export function LogoField({
         }}
         className={cn(
           "flex flex-wrap items-center gap-4 rounded-2xl border border-dashed p-4 transition-colors max-md:cursor-pointer max-md:active:bg-muted/50",
-          dragging ? "border-primary bg-primary/5" : "border-input"
+          dragging ? "border-primary bg-primary-soft" : "border-input"
         )}
       >
         <LogoBadge logo={logo} name={name} className="size-16 text-lg" />

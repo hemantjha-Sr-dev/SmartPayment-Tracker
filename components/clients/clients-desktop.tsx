@@ -3,15 +3,16 @@
 import * as React from "react"
 import Link from "next/link"
 import {
-  AlertTriangleIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ClockIcon,
   DownloadIcon,
-  FilePlus2Icon,
   PencilIcon,
   PlusIcon,
   SearchIcon,
   SearchXIcon,
+  UserPlusIcon,
   UsersIcon,
-  WalletIcon,
 } from "lucide-react"
 
 import { ClientActions } from "@/components/clients/client-actions"
@@ -91,6 +92,8 @@ function HoverAction({
   )
 }
 
+const PAGE_SIZE = 7
+
 export function ClientsDesktop({
   list,
   pendingOf,
@@ -108,6 +111,7 @@ export function ClientsDesktop({
   const [query, setQuery] = React.useState("")
   const [filter, setFilter] = React.useState<"all" | "dues">("all")
   const [open, setOpen] = React.useState<Client | null>(null)
+  const [page, setPage] = React.useState(1)
 
   // Billed = everything issued to the client (drafts aren't billed yet).
   const billedOf = React.useMemo(() => {
@@ -124,6 +128,12 @@ export function ClientsDesktop({
     if (filter === "dues" && pendingOf(c.id) === 0) return false
     return !q || [c.name, c.email, c.phone, c.gstin, c.state].some((f) => f.toLowerCase().includes(q))
   })
+
+  // Clamped, so deleting the last row of a page steps back to the previous one.
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const current = Math.min(page, pageCount)
+  const first = (current - 1) * PAGE_SIZE
+  const visible = rows.slice(first, first + PAGE_SIZE)
 
   function exportCsv() {
     const head = ["Name", "Email", "Phone", "State", "GSTIN", "Billed (INR)", "Pending (INR)"]
@@ -142,9 +152,9 @@ export function ClientsDesktop({
   }
 
   const cards = [
-    { label: "Total clients", icon: UsersIcon, cls: "bg-muted text-muted-foreground", value: String(list.length), sub: list.length === 1 ? "client" : "clients" },
-    { label: "With pending dues", icon: AlertTriangleIcon, cls: "bg-warning/10 text-warning", value: String(withDues.length), sub: withDues.length === 1 ? "client owes you" : "clients owe you" },
-    { label: "Total pending", icon: WalletIcon, cls: "bg-warning/10 text-warning", value: money(totalPending), sub: "across unpaid invoices" },
+    { label: "Total clients", icon: UsersIcon, cls: "bg-primary-soft text-primary", value: String(list.length), sub: list.length === 1 ? "client" : "clients" },
+    { label: "With pending dues", icon: ClockIcon, cls: "bg-warning-soft text-warning", value: String(withDues.length), sub: withDues.length === 1 ? "client owes you" : "clients owe you" },
+    { label: "Total pending", icon: ClockIcon, cls: "bg-warning-soft text-warning", value: money(totalPending), sub: "across unpaid invoices" },
   ]
 
   const detail = open ? list.find((c) => c.id === open.id) ?? open : null
@@ -164,8 +174,8 @@ export function ClientsDesktop({
             {list.length} {list.length === 1 ? "client" : "clients"}
           </span>
         </div>
-        <Button onClick={onAdd}>
-          <PlusIcon />
+        <Button variant={list.length ? "default" : "outline"} onClick={onAdd}>
+          <UserPlusIcon />
           Add client
         </Button>
       </div>
@@ -174,7 +184,7 @@ export function ClientsDesktop({
         {cards.map((c) => (
           <div key={c.label} className="flex items-center gap-3 rounded-xl border bg-card p-3">
             <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", c.cls)}>
-              <c.icon className="size-4" />
+              <c.icon className="size-5" />
             </span>
             <span className="min-w-0">
               <span className="block text-xs text-muted-foreground">{c.label}</span>
@@ -192,7 +202,10 @@ export function ClientsDesktop({
             <Input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                setPage(1)
+              }}
               placeholder="Search clients…"
               aria-label="Search clients"
               className="pl-8"
@@ -205,7 +218,10 @@ export function ClientsDesktop({
                 { value: "dues", label: "Has dues" },
               ]}
               value={filter}
-              onValueChange={(v) => setFilter((v ?? "all") as "all" | "dues")}
+              onValueChange={(v) => {
+                setFilter((v ?? "all") as "all" | "dues")
+                setPage(1)
+              }}
             >
               <SelectTrigger className="w-40" aria-label="Filter clients">
                 <SelectValue />
@@ -232,7 +248,7 @@ export function ClientsDesktop({
             </EmptyHeader>
             <EmptyContent>
               <Button onClick={onAdd}>
-                <PlusIcon /> Add client
+                <UserPlusIcon /> Add client
               </Button>
             </EmptyContent>
           </Empty>
@@ -251,6 +267,7 @@ export function ClientsDesktop({
                 onClick={() => {
                   setQuery("")
                   setFilter("all")
+                  setPage(1)
                 }}
               >
                 Clear search
@@ -272,7 +289,7 @@ export function ClientsDesktop({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((c) => {
+              {visible.map((c) => {
                 const owed = pendingOf(c.id)
                 const name = titleCase(c.name)
                 return (
@@ -301,7 +318,7 @@ export function ClientsDesktop({
                     </TableCell>
                     <TableCell className="py-2 text-right">
                       {owed > 0 ? (
-                        <span className="inline-flex rounded-full bg-warning/10 px-2.5 py-0.5 text-sm font-medium text-warning tabular-nums">
+                        <span className="inline-flex rounded-full bg-warning-soft px-2.5 py-0.5 text-sm font-medium text-warning tabular-nums">
                           {formatINR(owed)}
                         </span>
                       ) : (
@@ -312,7 +329,7 @@ export function ClientsDesktop({
                       <div className="flex items-center justify-end gap-0.5">
                         <div className="flex items-center opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100">
                           <HoverAction label="New invoice" href={`/dashboard/invoices/new?client=${c.id}`}>
-                            <FilePlus2Icon />
+                            <PlusIcon />
                           </HoverAction>
                           <HoverAction label="Edit" onClick={() => onEdit(c)}>
                             <PencilIcon />
@@ -326,6 +343,25 @@ export function ClientsDesktop({
               })}
             </TableBody>
           </Table>
+        )}
+
+        {rows.length > PAGE_SIZE && (
+          <div className="flex items-center justify-between gap-4 border-t px-4 py-2.5 text-sm">
+            <p className="text-muted-foreground tabular-nums">
+              Showing {first + 1}–{first + visible.length} of {rows.length}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setPage(current - 1)} disabled={current === 1}>
+                <ChevronLeftIcon /> Previous
+              </Button>
+              <span className="px-1 tabular-nums">
+                Page {current} of {pageCount}
+              </span>
+              <Button variant="outline" size="sm" onClick={() => setPage(current + 1)} disabled={current === pageCount}>
+                Next <ChevronRightIcon />
+              </Button>
+            </div>
+          </div>
         )}
       </section>
 
@@ -372,7 +408,7 @@ export function ClientsDesktop({
                   href={`/dashboard/invoices/new?client=${detail.id}`}
                   className={buttonVariants({ className: "flex-1" })}
                 >
-                  <FilePlus2Icon /> New invoice
+                  <PlusIcon /> New invoice
                 </Link>
                 <Button
                   variant="outline"

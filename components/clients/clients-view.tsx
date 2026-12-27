@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { MessageCircleIcon, PlusIcon, SearchIcon, SearchXIcon, UsersIcon } from "lucide-react"
+import { SendIcon, SearchIcon, SearchXIcon, UsersIcon, UserPlusIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -188,15 +188,16 @@ export function ClientsView() {
               />
             </div>
             <Button
+              variant={list.length ? "default" : "outline"}
               className="h-11 shrink-0 rounded-full px-4 text-base md:hidden"
               onClick={openAdd}
             >
-              <PlusIcon />
+              <UserPlusIcon />
               Add
             </Button>
             </div>
-            <Button onClick={openAdd} className="max-md:hidden">
-              <PlusIcon />
+            <Button variant={list.length ? "default" : "outline"} onClick={openAdd} className="max-md:hidden">
+              <UserPlusIcon />
               Add client
             </Button>
           </div>
@@ -216,7 +217,7 @@ export function ClientsView() {
               </EmptyHeader>
               <EmptyContent>
                 <Button onClick={openAdd}>
-                  <PlusIcon />
+                  <UserPlusIcon />
                   Add client
                 </Button>
               </EmptyContent>
@@ -248,7 +249,7 @@ export function ClientsView() {
                     type="button"
                     onClick={() => setChip(chip === "pending" ? "all" : "pending")}
                     aria-pressed={chip === "pending"}
-                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl bg-warning/10 px-4 py-3 text-left ring-1 ring-warning/25 motion-safe:transition-transform motion-safe:active:scale-[0.99]"
+                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-left ring-1 ring-warning/25 motion-safe:transition-transform motion-safe:active:scale-[0.99]"
                   >
                     <span className="text-sm">
                       <span className="text-lg font-semibold tabular-nums">{formatINR(pendingTotal)}</span>{" "}
@@ -262,7 +263,7 @@ export function ClientsView() {
                     </span>
                   </button>
                 ) : (
-                  <p className="rounded-2xl bg-success/10 px-4 py-3 text-sm font-medium text-success ring-1 ring-success/25">
+                  <p className="rounded-2xl bg-success-soft px-4 py-3 text-sm font-medium text-success ring-1 ring-success/25">
                     ✓ Nothing pending. Every client is clear.
                   </p>
                 )}
@@ -321,7 +322,7 @@ export function ClientsView() {
                             {owed > 0 ? (
                               <span className="shrink-0 font-semibold tabular-nums">{formatINR(owed)}</span>
                             ) : (
-                              <span className="shrink-0 rounded-full bg-success/15 px-2.5 py-1 text-xs font-medium text-success">
+                              <span className="shrink-0 rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success">
                                 All clear
                               </span>
                             )}
@@ -334,9 +335,9 @@ export function ClientsView() {
                               href={remindHref(c, owed)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-success/15 text-sm font-medium text-success motion-safe:transition-colors active:bg-success/25"
+                              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-success-soft text-sm font-medium text-success motion-safe:transition-colors active:bg-success/25"
                             >
-                              <MessageCircleIcon className="size-4" />
+                              <SendIcon className="size-4" />
                               Remind on WhatsApp
                             </a>
                           </div>

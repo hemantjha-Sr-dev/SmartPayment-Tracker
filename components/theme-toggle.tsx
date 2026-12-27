@@ -16,6 +16,7 @@ export function ThemeToggle({
   const toggleTheme = useAnimatedTheme()
   return (
     <Button
+      aria-label="Toggle theme"
       variant={variant}
       size="icon"
       className={className}
@@ -24,7 +25,6 @@ export function ThemeToggle({
       {/* Icon follows the resolved theme through CSS, so it never mismatches on load. */}
       <SunIcon className="rotate-0 scale-100 transition-transform duration-300 dark:hidden" />
       <MoonIcon className="hidden dark:block" />
-      <span className="sr-only">Toggle theme</span>
     </Button>
   )
 }

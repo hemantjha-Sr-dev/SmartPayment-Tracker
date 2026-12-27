@@ -5,16 +5,16 @@ import * as React from "react"
 import Link from "next/link"
 import { toast } from "sonner"
 import {
-  AlertTriangleIcon,
-  CheckIcon,
+  CircleAlertIcon,
+  CircleCheckIcon,
+  ClockIcon,
   EyeIcon,
   EyeOffIcon,
-  HandCoinsIcon,
   PlusIcon,
+  ReceiptIndianRupeeIcon,
   SendIcon,
-  TrendingUpIcon,
+  UserPlusIcon,
   UsersIcon,
-  WalletIcon,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -97,17 +97,19 @@ function IconBubble({
   return (
     <span
       className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-full bg-muted",
+        "flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary",
         className
       )}
     >
-      <Icon className="size-4" />
+      <Icon className="size-5" />
     </span>
   )
 }
 
 function Stat({
   icon,
+  iconClass,
+  deltaIcon,
   label,
   value,
   delta,
@@ -115,6 +117,8 @@ function Stat({
   down,
 }: {
   icon: React.ComponentType<{ className?: string }>
+  iconClass: string
+  deltaIcon?: React.ComponentType<{ className?: string }>
   label: string
   value: string
   delta: string
@@ -124,14 +128,14 @@ function Stat({
   return (
     <section className={cn(card, "flex flex-col p-4")}>
       <div className="flex items-center gap-3 text-base font-medium">
-        <IconBubble icon={icon} />
+        <IconBubble icon={icon} className={iconClass} />
         {label}
       </div>
       <p className="mt-2 text-2xl font-medium tracking-tight tabular-nums">
         {value}
       </p>
       <div className="mt-2">
-        <Delta value={delta} label={deltaLabel} down={down} />
+        <Delta value={delta} label={deltaLabel} down={down} icon={deltaIcon} />
       </div>
     </section>
   )
@@ -143,10 +147,10 @@ type AgeBucket = { label: string; amount: number; count: number; bar: string; do
 /** Unpaid invoices split by how late they are (relative to today), so it always adds up to "Total outstanding". */
 function ageBuckets(unpaid: Invoice[], daysFromToday: (iso: string) => number): AgeBucket[] {
   const b: AgeBucket[] = [
-    { label: "Not due", amount: 0, count: 0, bar: "bg-primary/40", dot: "bg-primary/40" },
-    { label: "1–30 days", amount: 0, count: 0, bar: "bg-warning", dot: "bg-warning" },
-    { label: "31–60 days", amount: 0, count: 0, bar: "bg-destructive/60", dot: "bg-destructive/60" },
-    { label: "60+ days", amount: 0, count: 0, bar: "bg-destructive", dot: "bg-destructive" },
+    { label: "Not due", amount: 0, count: 0, bar: "bg-aging-current", dot: "bg-aging-current" },
+    { label: "1–30 days", amount: 0, count: 0, bar: "bg-aging-30", dot: "bg-aging-30" },
+    { label: "31–60 days", amount: 0, count: 0, bar: "bg-aging-60", dot: "bg-aging-60" },
+    { label: "60+ days", amount: 0, count: 0, bar: "bg-aging-90", dot: "bg-aging-90" },
   ]
   for (const inv of unpaid) {
     const late = -daysFromToday(inv.dueDate)
@@ -209,7 +213,11 @@ function NeedsAttention({
       className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border bg-card px-4 py-2.5"
     >
       <span className="flex items-center gap-2 text-sm font-medium">
-        <AlertTriangleIcon className={cn("size-4", late ? "text-destructive" : "text-warning")} />
+        {late ? (
+          <CircleAlertIcon className="size-5 text-destructive" />
+        ) : (
+          <ClockIcon className="size-5 text-warning" />
+        )}
         Needs attention
       </span>
       <Link href={`/dashboard/invoices/${inv.id}`} className="min-w-0 flex-1 basis-72 text-sm">
@@ -224,8 +232,8 @@ function NeedsAttention({
         <Button variant="outline" size="sm" onClick={() => remindOnWhatsApp(inv, getClient(inv.clientId))}>
           <SendIcon /> Remind
         </Button>
-        <Button size="sm" onClick={() => onMarkPaid(inv)}>
-          <CheckIcon /> Mark paid
+        <Button variant="outline" size="sm" onClick={() => onMarkPaid(inv)}>
+          <CircleCheckIcon /> Mark paid
         </Button>
         {more > 0 && (
           <Link
@@ -337,7 +345,7 @@ export function DesktopDashboard() {
           <section className={cn(card, "relative")}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3 text-base font-medium">
-                <IconBubble icon={WalletIcon} />
+                <IconBubble icon={ReceiptIndianRupeeIcon} />
                 Total outstanding
               </div>
               {/* <Pill>₹ INR</Pill> */}
@@ -363,7 +371,7 @@ export function DesktopDashboard() {
             <div className="mt-4 grid grid-cols-3 gap-3">
               <Link
                 href="/dashboard/invoices/new"
-                className="flex h-12 items-center justify-center gap-3 rounded-full bg-zinc-900 text-base text-white dark:bg-white dark:text-zinc-900"
+                className="flex h-12 items-center justify-center gap-3 rounded-full bg-primary text-base text-primary-foreground hover:bg-primary-hover"
               >
                 <PlusIcon className="size-4" /> New Invoice
               </Link>
@@ -378,7 +386,7 @@ export function DesktopDashboard() {
                 href="/dashboard/clients"
                 className="flex h-12 items-center justify-center gap-3 rounded-full bg-muted/70 text-base"
               >
-                <UsersIcon className="size-4" /> Add Client
+                <UserPlusIcon className="size-4" /> Add Client
               </Link>
             </div>
           </section>
@@ -389,7 +397,8 @@ export function DesktopDashboard() {
         {/* RIGHT: stats, net profit, report, goals */}
         <div className="grid grid-cols-2 [grid-template-rows:auto_auto_minmax(0,1fr)] gap-4 xl:min-h-0">
           <Stat
-            icon={HandCoinsIcon}
+            icon={CircleCheckIcon}
+            iconClass="bg-success-soft text-success"
             label="Paid"
             value={inr(s.revenue.amount)}
             delta={collectedChange.text}
@@ -397,7 +406,9 @@ export function DesktopDashboard() {
             down={collectedChange.down}
           />
           <Stat
-            icon={AlertTriangleIcon}
+            icon={CircleAlertIcon}
+            iconClass="bg-destructive-soft text-destructive"
+            deltaIcon={CircleAlertIcon}
             label="Overdue"
             value={inr(s.overdue.amount)}
             delta={`${s.overdue.count} ${s.overdue.count === 1 ? "invoice" : "invoices"}`}
@@ -407,7 +418,7 @@ export function DesktopDashboard() {
 
           <section className={cn(card, "flex flex-col p-4")}>
             <div className="flex items-center gap-3 text-base font-medium">
-              <IconBubble icon={TrendingUpIcon} />
+              <IconBubble icon={ClockIcon} className="bg-warning-soft text-warning" />
               Pending
             </div>
             <p className="mt-2 text-2xl font-medium tracking-tight tabular-nums">
@@ -478,7 +489,7 @@ export function DesktopDashboard() {
                   href="/dashboard/clients?add=1"
                   className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted/70 px-3 text-sm font-medium"
                 >
-                  <PlusIcon className="size-3.5" /> Add client
+                  <UserPlusIcon className="size-4" /> Add client
                 </Link>
               )}
             </div>

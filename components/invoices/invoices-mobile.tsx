@@ -5,11 +5,10 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
-  CheckCircle2Icon,
   CircleCheckIcon,
   DownloadIcon,
   FileTextIcon,
-  MessageCircleIcon,
+  SendIcon,
   MoreHorizontalIcon,
   PencilIcon,
   PlusIcon,
@@ -359,9 +358,9 @@ export function InvoicesMobile({
                             href={remind}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-success/15 text-sm font-medium text-success motion-safe:transition-colors active:bg-success/25"
+                            className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-success-soft text-sm font-medium text-success motion-safe:transition-colors active:bg-success/25"
                           >
-                            <MessageCircleIcon className="size-4" />
+                            <SendIcon className="size-4" />
                             Remind on WhatsApp
                           </a>
                         </div>
@@ -470,15 +469,15 @@ function InvoiceMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        aria-label={`Actions for ${inv.id}`}
         render={<Button variant="ghost" size="icon" className="size-11 shrink-0 rounded-full" />}
       >
         <MoreHorizontalIcon />
-        <span className="sr-only">Actions for {inv.id}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         {canMarkPaid(inv) && (
           <DropdownMenuItem className={item} onClick={onMarkPaid}>
-            <CheckCircle2Icon />
+            <CircleCheckIcon />
             Mark as paid
           </DropdownMenuItem>
         )}

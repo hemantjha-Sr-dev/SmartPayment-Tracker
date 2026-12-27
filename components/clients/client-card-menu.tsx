@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import {
-  FilePlus2Icon,
+  PlusIcon,
   MoreHorizontalIcon,
   PencilIcon,
   PhoneIcon,
@@ -33,17 +33,17 @@ export function ClientCardMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        aria-label={`Actions for ${client.name}`}
         render={<Button variant="ghost" size="icon" className="size-11 shrink-0 rounded-full" />}
       >
         <MoreHorizontalIcon />
-        <span className="sr-only">Actions for {client.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem
           className="min-h-11"
           onClick={() => router.push(`/dashboard/invoices/new?client=${client.id}`)}
         >
-          <FilePlus2Icon />
+          <PlusIcon />
           New invoice
         </DropdownMenuItem>
         <DropdownMenuItem
