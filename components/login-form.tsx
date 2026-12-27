@@ -10,6 +10,7 @@ import { cn } from "cn"
 import { googleLoginAction, loginAction } from "@/app/actions/auth"
 import { Button } from "@/components/ui/button"
 import { GoogleIcon } from "@/components/google-icon"
+import { GuestLoginButton } from "@/components/guest-login-button"
 import {
   Field,
   FieldDescription,
@@ -197,6 +198,7 @@ export function LoginForm({
               </>
             )}
             <Field>
+              <GuestLoginButton disabled={pending} />
               <FieldDescription className="text-center">
                 Don&apos;t have an account? <Link href="/signup">Sign up</Link>
               </FieldDescription>
