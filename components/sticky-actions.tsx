@@ -21,6 +21,7 @@ export function StickyActions({
     : "max-md:bottom-(--bottom-nav-height)"
   return (
     <div
+      suppressHydrationWarning // same injected styles as the mobile nav
       data-slot="sticky-actions"
       className={cn(
         "max-md:fixed max-md:inset-x-0 max-md:z-30 max-md:flex-row max-md:justify-end max-md:gap-2 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:py-3 max-md:backdrop-blur print:hidden",

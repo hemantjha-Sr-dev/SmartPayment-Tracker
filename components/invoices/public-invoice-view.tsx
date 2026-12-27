@@ -54,7 +54,7 @@ export function PublicInvoiceView({
     >
       <InvoiceDocument {...props} />
       {/* Sticky action bar (not part of the printed page) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 px-4 py-3 backdrop-blur print:hidden">
+      <div suppressHydrationWarning className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 px-4 py-3 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-3xl items-center justify-end gap-2">
           <Button variant="outline" onClick={() => window.print()}>
             <DownloadIcon />

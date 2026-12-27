@@ -78,6 +78,7 @@ export type Payment = {
   amount: number // whole rupees
   date: string // ISO yyyy-mm-dd
   mode: PaymentMode
+  at?: string // when it was recorded (ISO timestamp)
 }
 
 export type Invoice = {
