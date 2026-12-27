@@ -15,12 +15,13 @@ import { useData } from "@/components/data-provider"
 import type { Invoice } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-type Period = "1M" | "6M" | "1Y"
+type Period = "1D" | "1M" | "6M" | "1Y"
 type Point = {
   label: string
   full: string
   value: number
   count: number
+  unit?: "payment"
 }
 
 const chartConfig = {
@@ -73,6 +74,32 @@ function dayBuckets(invoices: Invoice[], today: string): Point[] {
   })
 }
 
+/**
+ * Today's payments in four 6-hour blocks (India time), by when each was recorded:
+ * a payment's own date has no time of day.
+ */
+function hourBuckets(invoices: Invoice[], today: string): Point[] {
+  const paid = invoices
+    .flatMap((i) => i.payments)
+    .filter((p) => p.date === today && p.at)
+    .map((p) => ({
+      amount: p.amount,
+      hour: Number(
+        new Date(p.at!).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" })
+      ),
+    }))
+  return ["12–6 AM", "6 AM–12 PM", "12–6 PM", "6 PM–12 AM"].map((label, k) => {
+    const inBlock = paid.filter((p) => Math.floor(p.hour / 6) === k)
+    return {
+      label,
+      full: `Today, ${label}`,
+      value: inBlock.reduce((t, p) => t + p.amount, 0),
+      count: inBlock.length,
+      unit: "payment",
+    }
+  })
+}
+
 /** Round axis: 4 even steps up to a "nice" maximum (1, 2, 2.5, 5 × 10ⁿ). */
 function niceAxis(max: number) {
   if (max <= 0) return { top: 4, ticks: [0, 1, 2, 3, 4].map((t) => t * 1000) }
@@ -98,7 +125,8 @@ function RevenueTooltip({
         {formatINR(d.value)}
       </p>
       <p className="text-xs text-muted-foreground tabular-nums">
-        {d.count} {d.count === 1 ? "invoice" : "invoices"}
+        {d.count} {d.unit ?? "invoice"}
+        {d.count === 1 ? "" : "s"}
       </p>
     </div>
   )
@@ -108,9 +136,11 @@ export function RevenueCard({ className }: { className?: string }) {
   const [period, setPeriod] = React.useState<Period>("1M")
   const { invoices, today } = useData()
   const data =
-    period === "1M"
-      ? dayBuckets(invoices, today)
-      : lastMonths(period === "6M" ? 6 : 12, invoices, today)
+    period === "1D"
+      ? hourBuckets(invoices, today)
+      : period === "1M"
+        ? dayBuckets(invoices, today)
+        : lastMonths(period === "6M" ? 6 : 12, invoices, today)
   const total = data.reduce((t, d) => t + d.value, 0)
   const { top, ticks } = niceAxis(Math.max(...data.map((d) => d.value)))
 
@@ -131,7 +161,7 @@ export function RevenueCard({ className }: { className?: string }) {
           aria-label="Revenue period"
           className="gap-0.5 rounded-full bg-muted p-0.5"
         >
-          {(["1M", "6M", "1Y"] as const).map((p) => (
+          {(["1D", "1M", "6M", "1Y"] as const).map((p) => (
             <ToggleGroupItem
               key={p}
               value={p}

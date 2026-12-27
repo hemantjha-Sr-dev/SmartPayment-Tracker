@@ -42,6 +42,7 @@ export function MobileNav() {
 
   return (
     <nav
+      suppressHydrationWarning // browsers/extensions restyle fixed bars before React loads
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
     >

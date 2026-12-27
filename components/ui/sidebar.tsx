@@ -227,6 +227,8 @@ function Sidebar({
         )}
       />
       <div
+        // Some browsers and extensions inject inline styles on fixed elements before React loads.
+        suppressHydrationWarning
         data-slot="sidebar-container"
         data-side={side}
         className={cn(

@@ -16,7 +16,7 @@ type Row = {
   status: Invoice["status"]
   amount: number
   notes: string | null
-  payments: { amount: number; date: Date; mode: Invoice["payments"][number]["mode"] }[]
+  payments: { amount: number; date: Date; createdAt: Date; mode: Invoice["payments"][number]["mode"] }[]
   businessSnapshot?: unknown
   clientSnapshot?: unknown
   lineItems: {
@@ -33,7 +33,7 @@ export const invoiceInclude = {
   lineItems: { orderBy: { position: "asc" as const } },
   payments: {
     orderBy: [{ date: "asc" as const }, { createdAt: "asc" as const }],
-    select: { amount: true, date: true, mode: true },
+    select: { amount: true, date: true, mode: true, createdAt: true },
   },
 }
 
@@ -59,7 +59,7 @@ export function toUiInvoice(row: Row, today = todayISO()): Invoice {
             business: row.businessSnapshot ?? undefined,
             client: row.clientSnapshot ?? undefined,
           } as Invoice["frozen"]),
-    payments: row.payments.map((p) => ({ amount: p.amount, date: iso(p.date), mode: p.mode })),
+    payments: row.payments.map((p) => ({ amount: p.amount, date: iso(p.date), mode: p.mode, at: p.createdAt.toISOString() })),
     lineItems: row.lineItems.map(
       (li): InvoiceLineItem => ({
         description: li.description,
