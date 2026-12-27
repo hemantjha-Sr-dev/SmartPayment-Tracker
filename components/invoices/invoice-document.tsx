@@ -71,7 +71,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           toast.error("Couldn't copy")
         }
       }}
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary print:hidden"
+      className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary print:hidden"
     >
       {done ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
     </button>
@@ -128,6 +128,7 @@ export function InvoiceDocument({
       style={
         {
           "--primary": design.brandColor,
+          "--primary-soft": `color-mix(in srgb, ${design.brandColor} 10%, white)`,
           "--muted": `color-mix(in srgb, ${design.brandColor} 7%, white)`,
         } as React.CSSProperties
       }

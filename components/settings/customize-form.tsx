@@ -68,9 +68,9 @@ export function CustomizeForm() {
               <Button
                 key={t}
                 type="button"
-                variant={design.template === t ? "default" : "outline"}
+                variant="outline"
                 aria-pressed={design.template === t}
-                className="h-11 capitalize"
+                className={design.template === t ? "h-11 border-primary bg-primary-soft text-primary capitalize dark:border-primary dark:bg-primary-soft" : "h-11 capitalize"}
                 onClick={() => set("template", t)}
               >
                 {t}

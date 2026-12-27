@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { CheckCircle2Icon, ExternalLinkIcon } from "lucide-react"
+import { CircleCheckIcon, ExternalLinkIcon } from "lucide-react"
 
 import { InvoiceStatusBadge } from "@/components/invoice-status-badge"
 import { canMarkPaid } from "@/components/invoices/invoice-actions"
@@ -68,7 +68,7 @@ export function InvoiceViewSheet({
             <ResponsiveSheetFooter>
               {canMarkPaid(invoice) && (
                 <Button onClick={() => onMarkPaid(invoice)}>
-                  <CheckCircle2Icon />
+                  <CircleCheckIcon />
                   Mark as paid
                 </Button>
               )}

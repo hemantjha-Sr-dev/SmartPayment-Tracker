@@ -4,8 +4,8 @@ import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
-  AlertTriangleIcon,
-  CheckCircle2Icon,
+  TriangleAlertIcon,
+  CircleCheckIcon,
   ChevronDownIcon,
   Loader2Icon,
   PlusIcon,
@@ -270,9 +270,9 @@ export function InvoiceForm({ invoice, initialClientId }: { invoice?: Invoice; i
           {missingBusiness.length > 0 && (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm"
+              className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-soft p-4 text-sm"
             >
-              <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-warning" />
+              <TriangleAlertIcon className="mt-0.5 size-4 shrink-0 text-warning" />
               <p className="min-w-0 flex-1">
                 <span className="font-medium">Your business details are incomplete.</span>{" "}
                 <span className="text-muted-foreground">
@@ -330,7 +330,7 @@ export function InvoiceForm({ invoice, initialClientId }: { invoice?: Invoice; i
                         {client.email}
                       </p>
                     </div>
-                    <CheckCircle2Icon className="size-6 shrink-0 text-primary" />
+                    <CircleCheckIcon className="size-6 shrink-0 text-primary" />
                   </div>
                 )}
                 {client && (
@@ -555,7 +555,7 @@ function Section({
   return (
     <section className="rounded-3xl bg-card p-5 shadow-sm ring-1 ring-foreground/5 md:p-6">
       <header className="mb-5 flex items-start gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-sm font-semibold text-white dark:bg-white dark:text-zinc-900">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
           {step}
         </span>
         <div className="min-w-0 flex-1">

@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   ArrowLeftIcon,
-  CheckCircle2Icon,
+  CircleCheckIcon,
   DownloadIcon,
   LinkIcon,
   MoreHorizontalIcon,
@@ -123,7 +123,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
         <div className="flex flex-wrap gap-2">
           {canMarkPaid && (
             <Button onClick={markPaid}>
-              <CheckCircle2Icon />
+              <CircleCheckIcon />
               Mark paid
             </Button>
           )}
@@ -177,7 +177,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
       <StickyActions className="flex items-center gap-2 md:hidden">
         {canMarkPaid && (
           <Button className="flex-1" onClick={markPaid}>
-            <CheckCircle2Icon />
+            <CircleCheckIcon />
             Mark as paid
           </Button>
         )}
@@ -195,10 +195,10 @@ export function InvoiceDetailView({ id }: { id: string }) {
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger
+            aria-label="More actions"
             render={<Button variant="outline" size="icon" />}
           >
             <MoreHorizontalIcon />
-            <span className="sr-only">More actions</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top" className="w-48">
             {canMarkPaid && (
@@ -284,17 +284,17 @@ function StatusBanner({
       sub: "Not sent to the client yet",
     },
     paid: {
-      c: "bg-success/10 text-success",
+      c: "bg-success-soft text-success",
       title: "Paid",
       sub: "Payment received",
     },
     overdue: {
-      c: "bg-destructive/10 text-destructive",
+      c: "bg-destructive-soft text-destructive",
       title: "Payment overdue",
       sub: `${plural(Math.max(1, -days))} late · was due ${formatDate(dueDate)}`,
     },
     sent: {
-      c: "bg-warning/10 text-warning",
+      c: "bg-warning-soft text-warning",
       title: "Payment pending",
       sub:
         days >= 0

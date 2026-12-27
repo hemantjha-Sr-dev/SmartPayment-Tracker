@@ -84,11 +84,11 @@ export function TopNav() {
                 className={cn(
                   "flex h-8 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors",
                   active
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
+                    ? "bg-primary-soft text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <l.icon className="size-3.5" />
+                <l.icon className="size-5" />
                 {l.title}
               </Link>
             )

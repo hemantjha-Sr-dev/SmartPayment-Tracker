@@ -55,15 +55,15 @@ export function TermsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         {/* Header */}
-        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-violet-600 via-indigo-600 to-indigo-900 px-6 pt-5 pb-4 text-white">
-          <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-fuchsia-400/30 blur-2xl" />
+        <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-panel-from via-panel-via to-panel-to px-6 pt-5 pb-4 text-panel-foreground">
+          <div className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full bg-panel-foreground/10 blur-2xl" />
           <DialogHeader className="relative gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-panel-foreground/15 ring-1 ring-panel-foreground/25 backdrop-blur">
               <ShieldCheck className="size-6" />
             </div>
             <div className="space-y-1.5">
-              <DialogTitle className="text-xl font-semibold text-white">Terms &amp; Conditions</DialogTitle>
-              <DialogDescription className="text-white/75">
+              <DialogTitle className="text-xl font-semibold text-panel-foreground">Terms &amp; Conditions</DialogTitle>
+              <DialogDescription className="text-panel-foreground/75">
                 A quick read before you create your Paylane account.
               </DialogDescription>
             </div>
@@ -94,7 +94,7 @@ export function TermsDialog({
               key={id}
               htmlFor={id}
               className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors ${
-                checked ? "border-primary/60 bg-primary/10" : "hover:bg-muted/50"
+                checked ? "border-primary/60 bg-primary-soft" : "hover:bg-muted/50"
               }`}
             >
               <Icon className={`size-5 shrink-0 ${checked ? "text-primary" : "text-muted-foreground"}`} />

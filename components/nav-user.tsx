@@ -22,11 +22,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { initialsOf } from "@/lib/utils"
-import {
-  CircleUserRoundIcon,
-  EllipsisVerticalIcon,
-  LogOutIcon,
-} from "lucide-react"
+import { UserRoundIcon, EllipsisVerticalIcon, LogOutIcon } from "lucide-react"
 
 export function NavUser({
   user,
@@ -91,7 +87,7 @@ export function NavUser({
               <DropdownMenuItem
                 onClick={() => router.push("/dashboard/settings")}
               >
-                <CircleUserRoundIcon />
+                <UserRoundIcon />
                 Account settings
               </DropdownMenuItem>
             </DropdownMenuGroup>

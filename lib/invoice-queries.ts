@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client"
 import { db } from "@/lib/db"
-import { DEFAULT_COLOR, TEMPLATES } from "@/lib/invoice-design"
+import { DEFAULT_COLOR, OLD_DEFAULT_COLORS, TEMPLATES } from "@/lib/invoice-design"
 import { todayISO } from "@/lib/today"
 import type { Business, Client, Invoice, InvoiceLineItem, InvoiceSettings } from "@/lib/types"
 
@@ -121,7 +121,7 @@ export function toUiBusiness(
       },
       upiId: row?.upiId ?? "",
       design: {
-        brandColor: row?.brandColor || DEFAULT_COLOR,
+        brandColor: !row?.brandColor || OLD_DEFAULT_COLORS.includes(row.brandColor) ? DEFAULT_COLOR : row.brandColor,
         template: TEMPLATES.find((t) => t === row?.template) ?? "classic",
         showHsn: row?.showHsn ?? true,
         showPayment: row?.showPayment ?? true,

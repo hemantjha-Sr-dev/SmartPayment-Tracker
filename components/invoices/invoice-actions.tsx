@@ -1,11 +1,6 @@
 "use client"
 
-import {
-  CheckCircle2Icon,
-  EyeIcon,
-  MoreHorizontalIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { CircleCheckIcon, EyeIcon, MoreHorizontalIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -40,10 +35,10 @@ export function InvoiceActions({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        aria-label={`Actions for ${invoice.id}`}
         render={<Button variant="ghost" size="icon" />}
       >
         <MoreHorizontalIcon />
-        <span className="sr-only">Actions for {invoice.id}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
         <DropdownMenuItem onClick={() => onView(invoice)}>
@@ -52,7 +47,7 @@ export function InvoiceActions({
         </DropdownMenuItem>
         {canMarkPaid(invoice) && (
           <DropdownMenuItem onClick={() => onMarkPaid(invoice)}>
-            <CheckCircle2Icon />
+            <CircleCheckIcon />
             Mark as paid
           </DropdownMenuItem>
         )}

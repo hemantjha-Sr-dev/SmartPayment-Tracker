@@ -41,7 +41,17 @@ export function PublicInvoiceView({
   ).totalPaise
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-24 print:pb-0">
+    <div
+      className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-24 print:pb-0"
+      style={
+        {
+          "--primary": business.design.brandColor,
+          "--primary-hover": `color-mix(in srgb, ${business.design.brandColor} 85%, black)`,
+          "--primary-foreground": "#fff",
+          "--ring": business.design.brandColor,
+        } as React.CSSProperties
+      }
+    >
       <InvoiceDocument {...props} />
       {/* Sticky action bar (not part of the printed page) */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 px-4 py-3 backdrop-blur print:hidden">

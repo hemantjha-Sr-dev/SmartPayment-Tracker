@@ -14,18 +14,20 @@ export function Delta({
   value,
   label,
   down,
+  icon,
 }: {
   value: string
   label: string
   down?: boolean
+  icon?: React.ComponentType<{ className?: string }>
 }) {
-  const Icon = down ? ArrowDownRightIcon : ArrowUpRightIcon
+  const Icon = icon ?? (down ? ArrowDownRightIcon : ArrowUpRightIcon)
   return (
     <span className="inline-flex items-center gap-2 rounded-full bg-muted/70 py-1 pr-3 pl-1 text-sm">
       <span
         className={cn(
-          "flex size-5 items-center justify-center rounded-full text-white",
-          down ? "bg-destructive" : "bg-primary"
+          "flex size-5 items-center justify-center rounded-full",
+          down ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground"
         )}
       >
         <Icon className="size-3.5" />

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { XIcon } from "lucide-react"
+import { XIcon, UserPlusIcon } from "lucide-react"
 
 import {
   AlertDialog,
@@ -347,6 +347,7 @@ function ClientForm({
 
       <ResponsiveSheetFooter>
         <Button type="submit" disabled={saving} className="max-md:h-12 max-md:rounded-full max-md:text-base">
+          {!saving && !client && <UserPlusIcon />}
           {saving ? "Saving…" : client ? "Save changes" : "Add client"}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel} className="max-md:hidden">
