@@ -1,5 +1,6 @@
 "use client"
 
+import { openAmount } from "@/lib/data-helpers"
 import Link from "next/link"
 import { BellIcon } from "lucide-react"
 
@@ -64,7 +65,7 @@ export function NotificationsBell({ className }: { className?: string }) {
                     </span>
                   </span>
                   <span className="font-medium text-destructive tabular-nums">
-                    {formatINR(inv.amount)}
+                    {formatINR(openAmount(inv))}
                   </span>
                 </Link>
               </li>

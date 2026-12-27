@@ -1,5 +1,6 @@
 "use client"
 
+import { openAmount } from "@/lib/data-helpers"
 import * as React from "react"
 import { toast } from "sonner"
 
@@ -29,7 +30,7 @@ export function useMarkPaid() {
         after?.()
         toast.success(`${label} marked as paid`, {
           id: tid,
-          description: formatINR(inv.amount),
+          description: formatINR(openAmount(inv)),
           action: {
             label: "Undo",
             onClick: () =>

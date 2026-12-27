@@ -17,6 +17,15 @@ enum InvoiceStatus {
   overdue
 }
 
+enum PaymentMode {
+  upi
+  bank
+  cash
+  cheque
+  card
+  other
+}
+
 model User {
   id           String  @id @default(cuid())
   name         String
@@ -28,6 +37,9 @@ model User {
   // Forgot password: only a hash of the emailed token is stored, and it expires.
   resetTokenHash String?   @unique
   resetExpiresAt DateTime?
+
+  emailVerified  DateTime? // set once the user proves they own the email (Google or a reset link)
+  sessionVersion Int       @default(0) // raised on password reset to sign out existing sessions
 
   business Business?
   clients  Client[]
@@ -80,6 +92,7 @@ model Client {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
+  @@unique([id, userId]) // target of Invoice's same-owner foreign key
   @@index([userId])
 }
 
@@ -88,7 +101,7 @@ model Invoice {
   userId   String
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   clientId String
-  client   Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  client   Client @relation(fields: [clientId, userId], references: [id, userId], onDelete: Restrict)
 
   number   String // "INV-2026-0001"
   publicId String @unique // /invoice/<publicId>
@@ -102,9 +115,11 @@ model Invoice {
   notes  String?
 
   lineItems InvoiceLineItem[]
+  payments  Payment[]
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 
+  @@unique([id, userId]) // target of Payment's same-owner foreign key
   @@unique([userId, number])
   @@index([userId, status])
   @@index([userId, issueDate])
@@ -125,4 +140,26 @@ model InvoiceLineItem {
   gstPercent      Int     @default(18)
 
   @@index([invoiceId])
+}
+
+// Fixed-window counters for login and password reset limits.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+// Money received against an invoice, in whole rupees like invoice.amount.
+model Payment {
+  id        String      @id @default(cuid())
+  userId    String
+  invoiceId String
+  invoice   Invoice     @relation(fields: [invoiceId, userId], references: [id, userId], onDelete: Cascade)
+  amount    Int
+  date      DateTime    @db.Date
+  mode      PaymentMode
+  createdAt DateTime    @default(now())
+
+  @@index([invoiceId])
+  @@index([userId, date])
 }

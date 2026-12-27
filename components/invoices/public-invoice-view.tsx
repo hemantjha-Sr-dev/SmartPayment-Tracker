@@ -10,7 +10,7 @@ import { toDocumentProps } from "@/components/invoices/invoice-document-data"
 import { InvoiceNotFound } from "@/components/invoices/invoice-not-found"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { calculateInvoice } from "@/lib/invoice-calc"
-import { getInvoiceLineItems } from "@/lib/data-helpers"
+import { getInvoiceLineItems, receivedAmount } from "@/lib/data-helpers"
 import type { Business, Client, Invoice } from "@/lib/types"
 
 export function PublicInvoiceView({
@@ -52,7 +52,7 @@ export function PublicInvoiceView({
           </Button>
           {canPay && (
             <a
-              href={upiLink(business, invoice.id, totalPaise)}
+              href={upiLink(business, invoice.id, totalPaise - receivedAmount(invoice) * 100)}
               className={buttonVariants()}
             >
               <SmartphoneIcon />

@@ -41,6 +41,12 @@ export function invoiceTotalPaise(inv: Invoice, client: Client | undefined, busi
   return calculateInvoice(getInvoiceLineItems(inv), client ? isIntraState(client, business) : false).totalPaise
 }
 
+export const receivedAmount = (inv: Invoice) => inv.payments.reduce((t, p) => t + p.amount, 0)
+
+/** What an invoice counts for in a list total: the balance while money is still due, else the full amount. */
+export const openAmount = (inv: Invoice) =>
+  inv.status === "paid" ? inv.amount : inv.amount - receivedAmount(inv)
+
 export function makeHelpers(
   invoices: Invoice[],
   clients: Client[],
@@ -73,8 +79,31 @@ export function makeHelpers(
   }
 
   function getDashboardStats() {
-    const t = (s: InvoiceStatus) => ({ amount: sum(byStatus(s)), count: byStatus(s).length })
+    const t = (s: InvoiceStatus) => ({ amount: byStatus(s).reduce((n, i) => n + openAmount(i), 0), count: byStatus(s).length })
     return { revenue: t("paid"), pending: t("sent"), overdue: t("overdue") }
+  }
+
+  /** Sales, money received and GST for the current month; pending is everything still unpaid. */
+  function getMonthTotals() {
+    const month = today.slice(0, 7)
+    const billed = invoices.filter((i) => i.status !== "draft" && i.issueDate.startsWith(month))
+    return {
+      sales: sum(billed),
+      received: invoices
+        .flatMap((i) => i.payments)
+        .filter((p) => p.date.startsWith(month))
+        .reduce((t, p) => t + p.amount, 0),
+      pending: invoices
+        .filter((i) => i.status === "sent" || i.status === "overdue")
+        .reduce((t, i) => t + openAmount(i), 0),
+      gstPaise: billed.reduce((t, i) => {
+        const client = getClient(i.clientId)
+        return (
+          t +
+          calculateInvoice(getInvoiceLineItems(i), client ? isIntraState(client, business) : false).taxPaise
+        )
+      }, 0),
+    }
   }
 
   /** The last `n` months ending with this month. Drafts aren't billed, so they don't count. */
@@ -107,6 +136,7 @@ export function makeHelpers(
     getOverdueInvoices,
     getDashboardStats,
     getMonthlyData,
+    getMonthTotals,
   }
 }
 

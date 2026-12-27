@@ -61,6 +61,23 @@ export type InvoiceLineItem = {
   gstPercent: number
 }
 
+export const PAYMENT_MODES = ["upi", "bank", "cash", "cheque", "card", "other"] as const
+export type PaymentMode = (typeof PAYMENT_MODES)[number]
+export const PAYMENT_MODE_LABELS: Record<PaymentMode, string> = {
+  upi: "UPI",
+  bank: "Bank transfer",
+  cash: "Cash",
+  cheque: "Cheque",
+  card: "Card",
+  other: "Other",
+}
+
+export type Payment = {
+  amount: number // whole rupees
+  date: string // ISO yyyy-mm-dd
+  mode: PaymentMode
+}
+
 export type Invoice = {
   id: string
   /** Unguessable id used in the client-facing link /invoice/<publicId>. */
@@ -72,6 +89,8 @@ export type Invoice = {
   status: InvoiceStatus
   /** ISO date the invoice was paid (set when marked paid). */
   paidDate?: string
+  /** Money received so far, oldest first. */
+  payments: Payment[]
   // Only present on invoices created through the new-invoice form.
   lineItems?: InvoiceLineItem[]
   notes?: string

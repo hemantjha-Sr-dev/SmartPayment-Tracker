@@ -1,5 +1,6 @@
 "use client"
 
+import { openAmount } from "@/lib/data-helpers"
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -225,7 +226,7 @@ export function InvoicesDesktop({
   // Summary cards cover every invoice; clicking one filters the table.
   const sumOf = (f: (i: Invoice) => boolean) => {
     const l = list.filter(f)
-    return { amount: l.reduce((t, i) => t + i.amount, 0), count: l.length }
+    return { amount: l.reduce((t, i) => t + openAmount(i), 0), count: l.length }
   }
   const cards: {
     tab: DesktopTab

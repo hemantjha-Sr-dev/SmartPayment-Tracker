@@ -3,13 +3,14 @@
 import { createHash, randomBytes } from "node:crypto"
 import bcrypt from "bcryptjs"
 import { headers } from "next/headers"
-import { AuthError } from "next-auth"
+import { AuthError, CredentialsSignin } from "next-auth"
 
 import { signIn, signOut } from "@/auth"
 import { db } from "@/lib/db"
 import { loginSchema, normalizeEmail, PASSWORD_MIN, validateSignup, type SignupErrors } from "@/lib/auth-validation"
 import { sendEmail } from "@/lib/email"
 import { googleClientId, googleClientSecret } from "@/lib/google-env"
+import { allowAttempt, clientIp } from "@/lib/rate-limit"
 
 export type AuthResult = { ok: true } | { ok: false; error?: string; fields?: SignupErrors }
 
@@ -20,6 +21,8 @@ export async function loginAction(raw: { email: string; password: string }): Pro
     await signIn("credentials", { email: parsed.email, password: parsed.password, redirect: false })
     return { ok: true }
   } catch (e) {
+    if (e instanceof CredentialsSignin && e.code === "rate_limited")
+      return { ok: false, error: "Too many attempts. Try again in 15 minutes." }
     // Only a real wrong-credentials result is "incorrect"; anything else (database, secret) is ours.
     if (e instanceof AuthError && e.type === "CredentialsSignin")
       return { ok: false, error: "Incorrect email or password." }
@@ -75,11 +78,25 @@ export async function logoutAction() {
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex")
 const RESET_MINUTES = 60
 
+/** Site address for emailed links. Never taken from request headers, which the caller controls. */
+function appUrl() {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/+$/, "")
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  if (process.env.NODE_ENV !== "production") return "http://localhost:3000"
+  throw new Error("APP_URL is not set")
+}
+
 /** Always answers "ok" so nobody can use this form to find out which emails have an account. */
 export async function requestPasswordResetAction(rawEmail: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const email = normalizeEmail(rawEmail)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: "Enter a valid email address." }
   try {
+    const base = appUrl()
+    if (
+      !(await allowAttempt(`reset:ip:${clientIp(await headers())}`, 10, 60)) ||
+      !(await allowAttempt(`reset:email:${email}`, 3, 60))
+    )
+      return { ok: false, error: "Too many requests. Try again in an hour." }
     const user = await db.user.findUnique({ where: { email }, select: { id: true } })
     if (user) {
       const token = randomBytes(32).toString("hex")
@@ -87,10 +104,7 @@ export async function requestPasswordResetAction(rawEmail: string): Promise<{ ok
         where: { id: user.id },
         data: { resetTokenHash: sha256(token), resetExpiresAt: new Date(Date.now() + RESET_MINUTES * 60_000) },
       })
-      const h = await headers()
-      const host = h.get("host") ?? "localhost:3000"
-      const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https")
-      const link = `${proto}://${host}/reset-password?token=${token}`
+      const link = `${base}/reset-password?token=${token}`
       await sendEmail({
         to: email,
         subject: "Reset your Paylane password",
@@ -120,7 +134,13 @@ export async function resetPasswordAction(input: {
     await db.user.update({
       where: { id: user.id },
       // One use only: the token is cleared together with the password change.
-      data: { passwordHash: await bcrypt.hash(input.password, 12), resetTokenHash: null, resetExpiresAt: null },
+      data: {
+        passwordHash: await bcrypt.hash(input.password, 12),
+        resetTokenHash: null,
+        resetExpiresAt: null,
+        emailVerified: new Date(), // the link arrived in their inbox
+        sessionVersion: { increment: 1 },
+      },
     })
     return { ok: true }
   } catch (e) {

@@ -42,6 +42,7 @@ import { useData } from "@/components/data-provider"
 import { invoiceLabel } from "@/lib/invoice-label"
 import { useMarkPaid } from "@/components/invoices/use-mark-paid"
 import { todayISO } from "@/lib/today"
+import { PaymentDialog, PaymentHistory } from "@/components/invoices/payments"
 
 const NOT_FOUND = (
   <InvoiceNotFound
@@ -57,6 +58,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
   const markPaidWithUndo = useMarkPaid()
   const [busy, startTransition] = React.useTransition()
   const [confirmingDelete, setConfirmingDelete] = React.useState(false)
+  const [paying, setPaying] = React.useState(false)
 
   const invoice = getInvoice(id)
 
@@ -125,6 +127,11 @@ export function InvoiceDetailView({ id }: { id: string }) {
               Mark paid
             </Button>
           )}
+          {canMarkPaid && (
+            <Button variant="outline" onClick={() => setPaying(true)}>
+              Record payment
+            </Button>
+          )}
           {!isPaid && (
             <Link
               href={`/dashboard/invoices/${invoice.id}/edit`}
@@ -163,6 +170,9 @@ export function InvoiceDetailView({ id }: { id: string }) {
         <InvoiceDocument {...toDocumentProps(invoice, client, business)} />
       </div>
 
+      <PaymentHistory invoice={invoice} />
+      {paying && canMarkPaid && <PaymentDialog invoice={invoice} onClose={() => setPaying(false)} />}
+
       {/* Phones: one clear primary action plus a menu, pinned above the nav. */}
       <StickyActions className="flex items-center gap-2 md:hidden">
         {canMarkPaid && (
@@ -191,6 +201,9 @@ export function InvoiceDetailView({ id }: { id: string }) {
             <span className="sr-only">More actions</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="top" className="w-48">
+            {canMarkPaid && (
+              <DropdownMenuItem onClick={() => setPaying(true)}>Record payment</DropdownMenuItem>
+            )}
             {!isPaid && (
               <DropdownMenuItem
                 render={
