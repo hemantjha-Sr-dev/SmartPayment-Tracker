@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { googleLoginAction, signupAction } from "@/app/actions/auth"
 import { Button } from "@/components/ui/button"
 import { GoogleIcon } from "@/components/google-icon"
+import { GuestLoginButton } from "@/components/guest-login-button"
 import {
   Field,
   FieldDescription,
@@ -190,6 +191,7 @@ export function SignupForm({
                     Continue with Google
                   </Button>
                 )}
+                <GuestLoginButton disabled={pending} />
                 <FieldDescription className="text-center">
                   Already have an account? <Link href="/login">Sign in</Link>
                 </FieldDescription>
