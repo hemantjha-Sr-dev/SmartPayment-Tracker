@@ -18,6 +18,7 @@ import { DatePicker } from "@/components/invoices/date-picker"
 import { toISODate } from "@/components/invoices/date-range-filter"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
+import { partiesFor } from "@/components/invoices/invoice-document-data"
 import { InvoiceDocument } from "@/components/invoices/invoice-document"
 import { StickyActions } from "@/components/sticky-actions"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -223,6 +224,9 @@ export function InvoiceForm({ invoice, initialClientId }: { invoice?: Invoice; i
   const cancelHref = invoice
     ? `/dashboard/invoices/${invoice.id}`
     : "/dashboard/invoices"
+
+  // An issued invoice previews with the details it was sent with.
+  const shown = partiesFor(invoice, values.clientId, client, business)
 
   return (
     <form
@@ -477,15 +481,15 @@ export function InvoiceForm({ invoice, initialClientId }: { invoice?: Invoice; i
         </div>
         <FitToScreen>
           <InvoiceDocument
-          business={business}
+          business={shown.business}
           number={invoiceNumber}
           status={invoice?.status ?? "draft"}
-          client={client}
+          client={shown.client}
           issueDate={values.issueDate}
           dueDate={values.dueDate}
           items={previewItems}
           totals={totals}
-          intraState={intraState}
+          intraState={shown.client ? shown.client.state === shown.business.state : null}
           notes={values.notes}
         />
         </FitToScreen>
@@ -597,7 +601,7 @@ function LineItemRow({
   const colHead = index === 0 ? "" : "md:sr-only"
   return (
     <div role="group" aria-label={`Item ${n}`} className="@container flex flex-col gap-2 rounded-2xl bg-muted/40 p-3">
-      <div className="grid grid-cols-[1fr_1fr_1fr] gap-2 md:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_5.5rem_6rem_auto] md:items-start">
+      <div className="grid grid-cols-[1fr_1fr_1fr] gap-2 md:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_5.5rem_minmax(6rem,max-content)_auto] md:items-start">
         <Field data-invalid={!!errors.description} className="col-span-3 md:col-span-1">
           <FieldLabel htmlFor={id("desc")} className={colHead}>Description</FieldLabel>
           <Input

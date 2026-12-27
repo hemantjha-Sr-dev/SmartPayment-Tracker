@@ -34,7 +34,7 @@ export function PublicInvoiceView({
 
   const props = toDocumentProps(invoice, client, business)
   // No UPI ID in Settings -> there is nothing to pay to, so no button.
-  const canPay = (invoice.status === "sent" || invoice.status === "overdue") && !!business.upiId
+  const canPay = (invoice.status === "sent" || invoice.status === "overdue") && !!props.business.upiId && props.business.design.showPayment
   const totalPaise = calculateInvoice(
     getInvoiceLineItems(invoice),
     props.intraState === true
@@ -52,7 +52,7 @@ export function PublicInvoiceView({
           </Button>
           {canPay && (
             <a
-              href={upiLink(business, invoice.id, totalPaise - receivedAmount(invoice) * 100)}
+              href={upiLink(props.business, invoice.id, totalPaise - receivedAmount(invoice) * 100)}
               className={buttonVariants()}
             >
               <SmartphoneIcon />

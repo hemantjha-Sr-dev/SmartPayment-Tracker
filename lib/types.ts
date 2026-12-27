@@ -1,3 +1,5 @@
+import type { InvoiceDesign } from "./invoice-design.ts"
+
 // Shared types. Everything here is stored in the database; see lib/invoice-queries.ts and lib/data-helpers.ts.
 
 export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue"
@@ -91,6 +93,11 @@ export type Invoice = {
   paidDate?: string
   /** Money received so far, oldest first. */
   payments: Payment[]
+  /** Details as they were when the invoice was sent; absent on drafts. */
+  frozen?: {
+    business?: Omit<Business, "logo" | "design">
+    client?: Pick<Client, "name" | "email" | "gstin" | "state">
+  }
   // Only present on invoices created through the new-invoice form.
   lineItems?: InvoiceLineItem[]
   notes?: string
@@ -115,6 +122,8 @@ export type Business = {
   }
   /** Optional: "" hides the UPI block on invoices. */
   upiId: string
+  /** Look of the invoice (Customize invoice page). Always current, never frozen. */
+  design: InvoiceDesign
 }
 
 /** Invoice defaults from Settings (Invoice tab). */

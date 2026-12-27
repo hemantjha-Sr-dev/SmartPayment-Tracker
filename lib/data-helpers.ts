@@ -97,10 +97,11 @@ export function makeHelpers(
         .filter((i) => i.status === "sent" || i.status === "overdue")
         .reduce((t, i) => t + openAmount(i), 0),
       gstPaise: billed.reduce((t, i) => {
-        const client = getClient(i.clientId)
+        const client = i.frozen?.client ?? getClient(i.clientId)
+        const from = i.frozen?.business ?? business
         return (
           t +
-          calculateInvoice(getInvoiceLineItems(i), client ? isIntraState(client, business) : false).taxPaise
+          calculateInvoice(getInvoiceLineItems(i), client ? isIntraState(client, from) : false).taxPaise
         )
       }, 0),
     }

@@ -175,6 +175,25 @@
   }
 }
 
+/* ---- Invoice templates (classic is the unstyled default) ---- */
+.invoice-paper[data-template="minimal"] {
+  .inv-bar { display: none; }
+  .inv-box { background: transparent; border: 1px solid var(--border); }
+  .inv-total { background: transparent; color: var(--primary); border-top: 2px solid var(--primary); border-radius: 0; }
+}
+.invoice-paper[data-template="bold"] {
+  .inv-bar { display: none; }
+  .inv-header {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    --muted-foreground: rgb(255 255 255 / 0.9);
+  }
+  .inv-header .text-primary { color: #fff; }
+  .inv-header img, .inv-header .inv-pill { background: #fff; }
+}
+
 /* ---- Invoice paper: always the same light palette, also in dark mode ---- */
 .invoice-paper {
   color-scheme: light;
@@ -219,10 +238,19 @@
   }
   /* Tighter spacing so a normal invoice fits one A4 page. */
   .print-area > div:last-child {
-    padding: 4mm 2mm !important;
-    gap: 14px !important;
+    padding: 2mm 2mm 0 !important;
+    gap: 12px !important;
+  }
+  .print-area footer {
+    padding: 0 !important;
+  }
+  /* The narrow print page matches the phone breakpoints: drop the space kept for the bottom bar. */
+  [data-slot="sidebar-inset"],
+  [data-slot="sidebar-inset"] > div {
+    padding: 0 !important;
   }
   .print-area {
+    zoom: 0.85;
     max-width: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;

@@ -12,6 +12,8 @@ import {
 const valid: SettingsFormValues = {
   name: "Paylane",
   logo: "",
+  email: "billing@example.com",
+  phone: "9876543210",
   gstin: "29AAAPJ1234A1Z5",
   address: "42, 5th Cross, Indiranagar, Bengaluru",
   state: "Karnataka",

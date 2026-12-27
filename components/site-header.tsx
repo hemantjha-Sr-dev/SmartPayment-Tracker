@@ -24,7 +24,7 @@ export function SiteHeader({
   hideBell?: boolean
 }) {
   return (
-    <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) max-md:sticky max-md:top-0 max-md:z-30 max-md:h-[calc(3rem+env(safe-area-inset-top))] max-md:bg-background/90 max-md:pt-[env(safe-area-inset-top)] max-md:backdrop-blur xl:border-b-0 print:hidden">
+    <header className="print:hidden flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) max-md:sticky max-md:top-0 max-md:z-30 max-md:h-[calc(3rem+env(safe-area-inset-top))] max-md:bg-background/90 max-md:pt-[env(safe-area-inset-top)] max-md:backdrop-blur xl:border-b-0 print:hidden">
       <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
         {backHref && (
           <Link

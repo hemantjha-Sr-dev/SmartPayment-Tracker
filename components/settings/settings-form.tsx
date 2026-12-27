@@ -74,6 +74,8 @@ function currentValues(business: Business, settings: InvoiceSettings): SettingsF
   return {
     name: business.name,
     logo: business.logo,
+    email: business.email,
+    phone: business.phone,
     gstin: business.gstin,
     address: business.address,
     state: business.state,
@@ -91,6 +93,8 @@ function currentValues(business: Business, settings: InvoiceSettings): SettingsF
 
 const FIELD_BY_ID: Record<string, keyof SettingsFormValues> = {
   "s-name": "name",
+  "s-email": "email",
+  "s-phone": "phone",
   "s-gstin": "gstin",
   "s-address": "address",
   "s-acc-name": "accountName",
@@ -174,6 +178,8 @@ export function SettingsForm() {
     const clean = {
       name: v.name.trim(),
       logo: v.logo,
+      email: v.email.trim(),
+      phone: v.phone.trim(),
       gstin: v.gstin.trim().toUpperCase(),
       address: v.address.trim(),
       state: v.state,
@@ -291,6 +297,31 @@ export function SettingsForm() {
                   autoComplete="organization"
                 />
                 <FieldError>{err("name")}</FieldError>
+              </Field>
+              <Field data-invalid={!!err("email")}>
+                <FieldLabel htmlFor="s-email">Business email</FieldLabel>
+                <Input
+                  id="s-email"
+                  type="email"
+                  value={values.email}
+                  onChange={(e) => set("email", e.target.value)}
+                  aria-invalid={!!err("email")}
+                  autoComplete="email"
+                />
+                <FieldError>{err("email")}</FieldError>
+              </Field>
+              <Field data-invalid={!!err("phone")}>
+                <FieldLabel htmlFor="s-phone">Business phone (optional)</FieldLabel>
+                <Input
+                  id="s-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  value={values.phone}
+                  onChange={(e) => set("phone", e.target.value)}
+                  aria-invalid={!!err("phone")}
+                  autoComplete="tel-national"
+                />
+                <FieldError>{err("phone")}</FieldError>
               </Field>
             </FieldGroup>
           </Section>
@@ -735,7 +766,7 @@ function LogoBadge({ logo, name, className }: { logo: string; name: string; clas
   )
 }
 
-function LogoField({
+export function LogoField({
   logo,
   name,
   error,

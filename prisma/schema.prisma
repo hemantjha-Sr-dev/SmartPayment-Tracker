@@ -74,6 +74,15 @@ model Business {
   defaultGst    Int    @default(18)
   defaultNotes  String @default("")
 
+  // Customize invoice page
+  brandColor  String  @default("") // empty = default colour
+  template    String  @default("classic")
+  showHsn     Boolean @default(true)
+  showPayment Boolean @default(true)
+  showTerms   Boolean @default(true)
+  terms       String  @default("")
+  footerNote  String  @default("")
+
   updatedAt DateTime @updatedAt
 }
 
@@ -113,6 +122,10 @@ model Invoice {
 
   amount Int // payable total in whole rupees
   notes  String?
+
+  // Business and client details as they were when the invoice was sent (null for drafts).
+  businessSnapshot Json?
+  clientSnapshot   Json?
 
   lineItems InvoiceLineItem[]
   payments  Payment[]

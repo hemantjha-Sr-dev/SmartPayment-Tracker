@@ -166,7 +166,7 @@ export function InvoiceDetailView({ id }: { id: string }) {
 
       <StatusBanner status={invoice.status} dueDate={invoice.dueDate} />
 
-      <div className="mx-auto w-full max-w-3xl max-md:pb-20">
+      <div className="mx-auto w-full max-w-3xl max-md:pb-20 print:pb-0">
         <InvoiceDocument {...toDocumentProps(invoice, client, business)} />
       </div>
 
@@ -298,7 +298,7 @@ function StatusBanner({
       title: "Payment pending",
       sub:
         days >= 0
-          ? `Due in ${plural(days)} · ${formatDate(dueDate)}`
+          ? `${days === 0 ? "Due today" : `Due in ${plural(days)}`} · ${formatDate(dueDate)}`
           : `Due ${formatDate(dueDate)}`,
     },
   }[status] ?? { c: "bg-muted", title: status, sub: "" }
