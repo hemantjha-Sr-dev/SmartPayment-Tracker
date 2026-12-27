@@ -112,7 +112,9 @@ export function InvoiceDocument({
   const dash = <span className="text-muted-foreground/70">—</span>
   const showDiscount = totals.discountPaise > 0
   const showTaxable = totals.taxablePaise !== totals.subtotalPaise
-  const showHsn = items.some((i) => i.hsn)
+  const design = business.design
+  // GST needs HSN on a registered (B2B) client's invoice, whatever the setting says.
+  const showHsn = items.some((i) => i.hsn) && (design.showHsn || !!client?.gstin)
   const late = status === "overdue" || (status !== "paid" && !!dueDate && daysFromToday(dueDate) < 0)
   const hint = dueLine(status, dueDate, paidDate)
   const bank = business.bank
@@ -122,15 +124,22 @@ export function InvoiceDocument({
   return (
     <article
       aria-label={`Invoice ${number}`}
+      data-template={design.template}
+      style={
+        {
+          "--primary": design.brandColor,
+          "--muted": `color-mix(in srgb, ${design.brandColor} 7%, white)`,
+        } as React.CSSProperties
+      }
       className={cn(
         "invoice-paper print-area @container/invoice mx-auto w-full max-w-[794px] overflow-hidden rounded-2xl bg-card text-sm text-foreground shadow-sm ring-1 ring-black/5",
         className
       )}
     >
-      <div className="h-1.5 bg-primary" />
+      <div className="inv-bar h-1.5 bg-primary" />
       <div className="flex flex-col gap-6 p-6 @lg/invoice:p-10">
         {/* Header */}
-        <header className="flex flex-col items-start gap-4 @lg/invoice:flex-row @lg/invoice:justify-between">
+        <header className="inv-header flex flex-col items-start gap-4 @lg/invoice:flex-row @lg/invoice:justify-between">
           <div className="flex min-w-0 items-start gap-3">
             {business.logo && (
               // Data URL from the settings upload, so next/image has nothing to optimise.
@@ -154,17 +163,19 @@ export function InvoiceDocument({
               )}
             </div>
           </div>
-          <div className="flex flex-col items-start gap-1 text-left @lg/invoice:items-end @lg/invoice:text-right">
+          <div className="flex shrink-0 flex-col items-start gap-1 text-left @lg/invoice:items-end @lg/invoice:text-right">
             <p className="text-xl font-bold tracking-[0.12em] text-primary uppercase">
               Tax invoice
             </p>
             <p className="font-medium tabular-nums">{number}</p>
-            <InvoiceStatusPill status={status} />
+            <span className="inv-pill rounded-full">
+              <InvoiceStatusPill status={status} />
+            </span>
           </div>
         </header>
 
         {/* Amount band */}
-        <section className="grid grid-cols-2 items-end gap-4 rounded-xl bg-muted px-5 py-4 @lg/invoice:grid-cols-[1.4fr_1fr_1fr]">
+        <section className="inv-box grid grid-cols-2 items-end gap-4 rounded-xl bg-muted px-5 py-4 @lg/invoice:grid-cols-[1.4fr_1fr_1fr]">
           <div className="col-span-2 @lg/invoice:col-span-1">
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               {status === "paid" ? "Amount paid" : "Amount due"}
@@ -222,7 +233,7 @@ export function InvoiceDocument({
         </section>
 
         {/* Items: one block per item in narrow containers, table when there is room */}
-        <ul className="flex flex-col divide-y rounded-lg border @lg/invoice:hidden">
+        <ul className="flex flex-col divide-y rounded-lg border @2xl/invoice:hidden">
           {items.map((item, i) => (
             <li key={i} className="flex items-start justify-between gap-4 p-3">
               <div className="min-w-0">
@@ -232,7 +243,7 @@ export function InvoiceDocument({
                   )}
                 </p>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                  {item.hsn ? `HSN/SAC ${item.hsn} · ` : ""}
+                  {showHsn && item.hsn ? `HSN/SAC ${item.hsn} · ` : ""}
                   {item.quantity || 0} × {formatPaise(item.ratePaise)}
                   {item.discountPercent ? ` · ${item.discountPercent}% off` : ""} · GST{" "}
                   {item.gstPercent}%
@@ -248,7 +259,7 @@ export function InvoiceDocument({
           )}
         </ul>
 
-        <div className="hidden overflow-hidden rounded-lg border @lg/invoice:block">
+        <div className="hidden overflow-x-auto rounded-lg border @2xl/invoice:block">
           <table className="w-full text-sm">
             <thead className="bg-muted text-xs tracking-wide text-muted-foreground uppercase">
               <tr className="[&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium">
@@ -332,7 +343,7 @@ export function InvoiceDocument({
                 value={`${totals.roundOffPaise < 0 ? "− " : "+ "}${formatPaise(Math.abs(totals.roundOffPaise))}`}
               />
             )}
-            <div className="mt-1 flex items-baseline justify-between gap-4 rounded-lg bg-primary px-3 py-2 text-base font-semibold text-primary-foreground">
+            <div className="inv-total mt-1 flex items-baseline justify-between gap-4 rounded-lg bg-primary px-3 py-2 text-base font-semibold text-primary-foreground">
               <dt>Total</dt>
               <dd className="tabular-nums">{formatPaise(totals.totalPaise)}</dd>
             </div>
@@ -350,7 +361,8 @@ export function InvoiceDocument({
         </div>
 
         {/* Payment */}
-        <section className="grid gap-5 rounded-xl bg-muted p-5 break-inside-avoid @lg/invoice:grid-cols-[auto_1fr_1fr]">
+        {design.showPayment && (
+        <section className="inv-box grid gap-5 rounded-xl bg-muted p-5 break-inside-avoid @2xl/invoice:grid-cols-[auto_minmax(0,1fr)]">
           {business.upiId && status !== "paid" && duePaise > 0 && (
             <div className="flex flex-col items-center gap-1.5">
               <div className="rounded-lg bg-white p-2 ring-1 ring-black/5">
@@ -367,16 +379,19 @@ export function InvoiceDocument({
               </p>
             </div>
           )}
+          <div className="flex min-w-0 flex-col gap-4">
+          {business.upiId && (
           <div>
             <SectionLabel>Pay via UPI</SectionLabel>
-            <p className="flex items-center gap-1 font-mono text-xs leading-6">
+            <p className="flex items-center gap-1 font-mono text-xs leading-6 wrap-anywhere">
               {business.upiId}
               <CopyButton value={business.upiId} label="UPI ID" />
             </p>
           </div>
+          )}
           <div>
             <SectionLabel>Bank details</SectionLabel>
-            <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-0.5">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 [&>dd]:min-w-0 [&>dd]:wrap-anywhere">
               <dt className="text-muted-foreground">Account name</dt>
               <dd>{bank.accountName}</dd>
               <dt className="text-muted-foreground">Bank</dt>
@@ -393,7 +408,9 @@ export function InvoiceDocument({
               </dd>
             </dl>
           </div>
+          </div>
         </section>
+        )}
 
         {notes?.trim() && (
           <div className="break-inside-avoid">
@@ -402,9 +419,16 @@ export function InvoiceDocument({
           </div>
         )}
 
+        {design.showTerms && design.terms.trim() && (
+          <div className="break-inside-avoid">
+            <SectionLabel>Terms</SectionLabel>
+            <p className="whitespace-pre-wrap text-muted-foreground">{design.terms.trim()}</p>
+          </div>
+        )}
+
         <footer className="flex items-end justify-between gap-6 pt-6 pb-2 break-inside-avoid">
           <p className="max-w-xs text-xs text-muted-foreground">
-            Thank you for your business.
+            {design.footerNote.trim() || "Thank you for your business."}
           </p>
           <div className="w-48 text-center">
             <p className="mb-8 text-xs text-muted-foreground">For {business.name}</p>

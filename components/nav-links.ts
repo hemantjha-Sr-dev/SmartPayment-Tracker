@@ -1,4 +1,4 @@
-import { FileTextIcon, LayoutDashboardIcon, UsersIcon } from "lucide-react"
+import { FileTextIcon, LayoutDashboardIcon, PaletteIcon, UsersIcon } from "lucide-react"
 
 /** Main pages, shared by the top bar and the search palette. */
 export const navLinks = [
@@ -19,6 +19,12 @@ export const navLinks = [
     href: "/dashboard/clients",
     icon: UsersIcon,
     match: (p: string) => p.startsWith("/dashboard/clients"),
+  },
+  {
+    title: "Customize",
+    href: "/dashboard/customize",
+    icon: PaletteIcon,
+    match: (p: string) => p.startsWith("/dashboard/customize"),
   },
 ]
 

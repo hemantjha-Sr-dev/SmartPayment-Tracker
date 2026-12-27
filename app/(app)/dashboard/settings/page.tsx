@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 
+import { buttonVariants } from "@/components/ui/button"
 import { SettingsForm } from "@/components/settings/settings-form"
 import { ViewportLock } from "@/components/viewport-lock"
 import { SiteHeader } from "@/components/site-header"
@@ -15,6 +17,9 @@ export default function SettingsPage() {
       </div>
       <ViewportLock className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 p-4 lg:px-6 lg:py-6">
         <h1 className="hidden text-2xl font-semibold tracking-tight xl:block">Settings</h1>
+        <Link href="/dashboard/customize" className={buttonVariants({ variant: "outline", className: "self-start xl:hidden" })}>
+          Customize invoice design
+        </Link>
         <SettingsForm />
       </ViewportLock>
     </>

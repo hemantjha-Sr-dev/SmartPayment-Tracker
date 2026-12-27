@@ -212,7 +212,7 @@ function NeedsAttention({
         <AlertTriangleIcon className={cn("size-4", late ? "text-destructive" : "text-warning")} />
         Needs attention
       </span>
-      <Link href={`/dashboard/invoices/${inv.id}`} className="min-w-0 flex-1 text-sm">
+      <Link href={`/dashboard/invoices/${inv.id}`} className="min-w-0 flex-1 basis-72 text-sm">
         <span className="font-medium">{titleCase(getClientName(inv.clientId))}</span>{" "}
         <span className="text-muted-foreground tabular-nums">
           {inv.id} ·{" "}
@@ -297,7 +297,7 @@ export function DesktopDashboard() {
   const collectedChange = change(last.collected, prev.collected)
 
   return (
-    <div className={cn(pageContainer, "flex flex-col gap-4 py-4 pb-5 max-md:hidden xl:h-[calc(100svh-5rem)] xl:min-h-0")}>
+    <div className={cn(pageContainer, "flex flex-col gap-4 py-4 pb-5 max-md:hidden xl:h-[max(calc(100svh-5rem),58rem)] xl:min-h-0")}>
       {/* Title row */}
       <div className="flex items-center justify-between gap-4">
         <div>

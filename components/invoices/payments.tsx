@@ -70,7 +70,7 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice; onClose:
           <label className="flex flex-col gap-1 text-sm">
             Mode
             <select
-              className="h-9 rounded-md border bg-background px-2"
+              className="h-9 rounded-3xl border border-input bg-input/30 px-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 dark:[&>option]:bg-popover"
               value={mode}
               onChange={(e) => setMode(e.target.value as PaymentMode)}
             >

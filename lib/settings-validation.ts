@@ -5,6 +5,8 @@ export type SettingsFormValues = {
   // Business
   name: string
   logo: string // data URL or ""
+  email: string
+  phone: string
   gstin: string
   address: string
   state: string
@@ -26,7 +28,7 @@ export type SettingsErrors = Partial<Record<keyof SettingsFormValues, string>>
 export type SettingsTab = "business" | "bank" | "invoice"
 
 export const TAB_FIELDS: Record<SettingsTab, (keyof SettingsFormValues)[]> = {
-  business: ["name", "logo", "gstin", "address", "state"],
+  business: ["name", "logo", "email", "phone", "gstin", "address", "state"],
   bank: ["accountName", "bankName", "accountNumber", "ifsc", "upiId"],
   invoice: ["prefix", "dueDays", "defaultGst", "notes"],
 }
@@ -55,6 +57,10 @@ export function validateSettings(v: SettingsFormValues): SettingsErrors {
   const name = v.name.trim()
   if (name.length < 2) e.name = "Enter your business name (at least 2 characters)."
   else if (name.length > 80) e.name = "Keep the name under 80 characters."
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) e.email = "Enter a valid email address."
+  const phone = v.phone.trim()
+  if (phone && !/^\d{10}$/.test(phone)) e.phone = "Enter a 10-digit mobile number."
 
   if (!v.state) e.state = "Select your state."
 

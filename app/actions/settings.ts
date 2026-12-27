@@ -24,6 +24,8 @@ export async function saveSettingsAction(input: SettingsFormValues): Promise<Set
   const data = {
     name: input.name.trim(),
     logo: input.logo,
+    email: input.email.trim(),
+    phone: input.phone.trim(),
     gstin: input.gstin.trim().toUpperCase(),
     address: input.address.trim(),
     state: input.state,
@@ -39,12 +41,12 @@ export async function saveSettingsAction(input: SettingsFormValues): Promise<Set
   }
 
   try {
-    const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, phone: true } })
+    const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } })
     if (!user) return { ok: false, error: "Account not found." }
     await db.business.upsert({
       where: { userId },
       update: data,
-      create: { userId, email: user.email, phone: user.phone, ...data },
+      create: { userId, ...data },
     })
     revalidatePath("/", "layout") // invoices, previews and the public pages all show the business
     return { ok: true }

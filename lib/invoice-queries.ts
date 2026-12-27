@@ -1,4 +1,6 @@
+import type { Prisma } from "@/generated/prisma/client"
 import { db } from "@/lib/db"
+import { DEFAULT_COLOR, TEMPLATES } from "@/lib/invoice-design"
 import { todayISO } from "@/lib/today"
 import type { Business, Client, Invoice, InvoiceLineItem, InvoiceSettings } from "@/lib/types"
 
@@ -15,6 +17,8 @@ type Row = {
   amount: number
   notes: string | null
   payments: { amount: number; date: Date; mode: Invoice["payments"][number]["mode"] }[]
+  businessSnapshot?: unknown
+  clientSnapshot?: unknown
   lineItems: {
     description: string
     hsn: string | null
@@ -48,6 +52,13 @@ export function toUiInvoice(row: Row, today = todayISO()): Invoice {
     status,
     amount: row.amount,
     notes: row.notes ?? undefined,
+    frozen:
+      row.status === "draft"
+        ? undefined
+        : ({
+            business: row.businessSnapshot ?? undefined,
+            client: row.clientSnapshot ?? undefined,
+          } as Invoice["frozen"]),
     payments: row.payments.map((p) => ({ amount: p.amount, date: iso(p.date), mode: p.mode })),
     lineItems: row.lineItems.map(
       (li): InvoiceLineItem => ({
@@ -79,6 +90,13 @@ type BusinessRow = {
   dueDays: number
   defaultGst: number
   defaultNotes: string
+  brandColor: string
+  template: string
+  showHsn: boolean
+  showPayment: boolean
+  showTerms: boolean
+  terms: string
+  footerNote: string
 }
 
 /** Business row (Settings) -> the business and invoice defaults the UI uses. */
@@ -102,6 +120,15 @@ export function toUiBusiness(
         ifsc: row?.ifsc ?? "",
       },
       upiId: row?.upiId ?? "",
+      design: {
+        brandColor: row?.brandColor || DEFAULT_COLOR,
+        template: TEMPLATES.find((t) => t === row?.template) ?? "classic",
+        showHsn: row?.showHsn ?? true,
+        showPayment: row?.showPayment ?? true,
+        showTerms: row?.showTerms ?? true,
+        terms: row?.terms ?? "",
+        footerNote: row?.footerNote ?? "",
+      },
     },
     settings: {
       prefix: row?.invoicePrefix || "INV",
@@ -136,5 +163,22 @@ export async function loadUserData(userId: string) {
       email: user?.email ?? "",
       phone: user?.phone ?? "",
     }),
+  }
+}
+
+/** What to store on an invoice as it is sent. The logo is left out so it isn't copied onto every invoice. */
+export async function takeSnapshot(tx: Prisma.TransactionClient, userId: string, clientId: string) {
+  const [user, row, client] = await Promise.all([
+    tx.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, email: true, phone: true } }),
+    tx.business.findUnique({ where: { userId } }),
+    tx.client.findFirstOrThrow({
+      where: { id: clientId, userId },
+      select: { name: true, email: true, gstin: true, state: true },
+    }),
+  ])
+  const { name, email, phone, address, gstin, state, bank, upiId } = toUiBusiness(row, user).business
+  return {
+    businessSnapshot: { name, email, phone, address, gstin, state, bank, upiId },
+    clientSnapshot: client,
   }
 }

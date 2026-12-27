@@ -3,12 +3,28 @@ import { getInvoiceLineItems, isIntraState, receivedAmount } from "@/lib/data-he
 import { calculateInvoice } from "@/lib/invoice-calc"
 import type { Business, Client, Invoice } from "@/lib/types"
 
+/** The business and client to print: as sent if the invoice has them, else the current ones. */
+export function partiesFor(
+  inv: Invoice | undefined,
+  clientId: string,
+  client: Client | undefined,
+  business: Business
+) {
+  const sent = inv?.frozen
+  return {
+    business: sent?.business ? { ...sent.business, logo: business.logo, design: business.design } : business,
+    client:
+      sent?.client && clientId === inv!.clientId ? { ...sent.client, id: clientId, phone: "" } : client,
+  }
+}
+
 /** Everything InvoiceDocument needs to draw a saved invoice. */
 export function toDocumentProps(
   inv: Invoice,
-  client: Client | undefined,
-  business: Business
+  currentClient: Client | undefined,
+  currentBusiness: Business
 ): InvoiceDocumentProps {
+  const { business, client } = partiesFor(inv, inv.clientId, currentClient, currentBusiness)
   const intraState = client ? isIntraState(client, business) : null
   const items = getInvoiceLineItems(inv)
   return {

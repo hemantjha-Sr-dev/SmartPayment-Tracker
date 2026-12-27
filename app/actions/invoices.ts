@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client"
 import { db } from "@/lib/db"
 import { isIntraState } from "@/lib/data-helpers"
 import { calculateInvoice, paiseToRupees } from "@/lib/invoice-calc"
-import { toUiBusiness } from "@/lib/invoice-queries"
+import { takeSnapshot, toUiBusiness } from "@/lib/invoice-queries"
 import {
   hasErrors,
   toLineItemInput,
@@ -102,6 +102,7 @@ export async function createInvoiceAction(
           publicId: crypto.randomUUID().replace(/-/g, "").slice(0, 14),
           status,
           ...prepared.data,
+          ...(status === "sent" ? await takeSnapshot(db, uid, prepared.data.clientId) : {}),
           lineItems: { create: prepared.lineItems },
         },
       })
@@ -139,12 +140,18 @@ export async function updateInvoiceAction(
 
   const sent = sendNow && existing.status === "draft"
   try {
+    // Taken when the draft is sent. An issued invoice keeps its details, unless it moves to another client.
+    let snapshot: Partial<Awaited<ReturnType<typeof takeSnapshot>>> = {}
+    if (sent) snapshot = await takeSnapshot(db, uid, prepared.data.clientId)
+    else if (existing.status !== "draft" && prepared.data.clientId !== existing.clientId)
+      snapshot = { clientSnapshot: (await takeSnapshot(db, uid, prepared.data.clientId)).clientSnapshot }
     await db.$transaction([
       db.invoiceLineItem.deleteMany({ where: { invoiceId: existing.id } }),
       db.invoice.update({
         where: { id: existing.id, userId: uid },
         data: {
           ...prepared.data,
+          ...snapshot,
           status: sent ? "sent" : existing.status,
           lineItems: { create: prepared.lineItems },
         },
@@ -198,7 +205,11 @@ export async function setInvoiceStatusAction(
       }
       await tx.invoice.update({
         where: { id: inv.id, userId: uid },
-        data: { status, paidDate: status === "paid" ? date : null },
+        data: {
+          status,
+          paidDate: status === "paid" ? date : null,
+          ...(status === "sent" && inv.status === "draft" ? await takeSnapshot(tx, uid, inv.clientId) : {}),
+        },
       })
       return null
     })
