@@ -10,6 +10,7 @@ GST invoicing and payment tracking web app for small businesses.
 - Invoice design: brand colour, templates, logo, terms and footer note
 - Shareable invoice link with PDF download (print) and UPI payment QR
 - Sign in with email and password or Google, with password reset
+- Guest login with a ready-made demo account
 - Light and dark themes, mobile and desktop layouts
 
 ## Tech stack
