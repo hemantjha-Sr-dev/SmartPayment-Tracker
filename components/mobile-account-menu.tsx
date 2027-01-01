@@ -6,6 +6,7 @@ import {
   LogOutIcon,
   MoonIcon,
   Settings2Icon,
+  SparklesIcon,
   SunIcon,
   UserRoundIcon,
 } from "lucide-react"
@@ -63,6 +64,9 @@ export function MobileAccountMenu({ className }: { className?: string }) {
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => setProfileOpen(true)}>
               <UserRoundIcon /> Profile
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/dashboard/assistant")}>
+              <SparklesIcon /> GST Assistant
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
               <Settings2Icon /> Settings

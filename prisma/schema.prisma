@@ -176,3 +176,14 @@ model Payment {
   @@index([invoiceId])
   @@index([userId, date])
 }
+
+// GST reference text for the assistant. Shared by all accounts, so no userId.
+model DocumentChunk {
+  id        String                     @id @default(cuid())
+  content   String
+  title     String
+  source    String
+  page      Int?
+  embedding Unsupported("vector(768)")
+  createdAt DateTime                   @default(now())
+}
