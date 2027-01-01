@@ -250,3 +250,72 @@ export function InvoicesMobileSkeleton() {
     </div>
   )
 }
+
+/** Customize page: the form card beside the invoice preview. */
+export function CustomizeSkeleton() {
+  return (
+    <>
+      <div className="contents xl:hidden">
+        <SiteHeader title="Customize invoice" showNewInvoice={false} hideSearch backHref="/dashboard/settings" />
+      </div>
+      <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-5 p-4 lg:px-6 lg:py-6" aria-busy="true">
+        <Skeleton className="hidden h-8 w-56 xl:block" />
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-5 rounded-2xl border bg-card p-4">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <div className="grid grid-cols-3 gap-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-11" />
+              ))}
+            </div>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-5 w-2/3" />
+            ))}
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-9 w-full" />
+          </div>
+          <div className="min-w-0">
+            <Skeleton className="mb-2 h-5 w-44" />
+            <div className="mx-auto flex w-full max-w-[794px] flex-col gap-6 rounded-2xl bg-card p-6 ring-1 ring-foreground/5">
+              <div className="flex justify-between gap-4">
+                <Skeleton className="h-16 w-1/2" />
+                <Skeleton className="h-16 w-1/4" />
+              </div>
+              <Skeleton className="h-20 w-full rounded-xl" />
+              <Skeleton className="h-40 w-full" />
+              <Skeleton className="ml-auto h-24 w-1/2" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/** GST Assistant: the empty chat box with its examples, and the question field. */
+export function AssistantSkeleton() {
+  return (
+    <>
+      <div className="contents xl:hidden">
+        <SiteHeader title="GST Assistant" showNewInvoice={false} hideSearch backHref="/" />
+      </div>
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 lg:py-6" aria-busy="true">
+        <Skeleton className="hidden h-8 w-48 xl:block" />
+        <div className="flex min-h-80 flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6">
+          <Skeleton className="size-10" />
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-4 w-64 max-w-full" />
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-9 w-80 max-w-full" />
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 flex-1" />
+          <Skeleton className="size-11" />
+        </div>
+        <Skeleton className="mx-auto h-3 w-72 max-w-full" />
+      </div>
+    </>
+  )
+}
