@@ -13,6 +13,12 @@ export async function allowAttempt(key: string, max: number, windowMinutes: numb
   return row.count <= max
 }
 
+/** How many attempts `key` still has in the current window, without counting one. */
+export async function attemptsLeft(key: string, max: number) {
+  const row = await db.rateLimit.findUnique({ where: { key } })
+  return !row || row.resetAt < new Date() ? max : Math.max(0, max - row.count)
+}
+
 /** Caller's address as set by the hosting proxy (Vercel overwrites these headers). */
 export const clientIp = (h: Headers) =>
   h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown"

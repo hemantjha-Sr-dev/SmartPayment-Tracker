@@ -7,6 +7,7 @@ import {
   FileTextIcon,
   LayoutDashboardIcon,
   Settings2Icon,
+  SparklesIcon,
   UsersIcon,
 } from "lucide-react"
 
@@ -29,6 +30,7 @@ const navMain = [
   { title: "Dashboard", url: "/", icon: <LayoutDashboardIcon /> },
   { title: "Invoices", url: "/dashboard/invoices", icon: <FileTextIcon /> },
   { title: "Clients", url: "/dashboard/clients", icon: <UsersIcon /> },
+  { title: "Assistant", url: "/dashboard/assistant", icon: <SparklesIcon /> },
 ]
 
 const navSecondary = [
