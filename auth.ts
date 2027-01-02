@@ -5,6 +5,8 @@ import Google from "next-auth/providers/google"
 
 import { authConfig } from "@/auth.config"
 import { db } from "@/lib/db"
+import { isGuestEmail } from "@/lib/guest-data"
+import { resetGuest } from "@/lib/guest-seed"
 import { googleClientId, googleClientSecret } from "@/lib/google-env"
 import { loginSchema, normalizeEmail } from "@/lib/auth-validation"
 import { allowAttempt, clientIp } from "@/lib/rate-limit"
@@ -21,7 +23,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ account, profile }) {
       if (account?.provider !== "google") return true
       const email = normalizeEmail(profile?.email)
-      if (!email || profile?.email_verified !== true) return false
+      if (!email || isGuestEmail(email) || profile?.email_verified !== true) return false
       const existing = await db.user.findUnique({ where: { email }, select: { passwordHash: true, emailVerified: true } })
       // Whoever set this password never proved they own the email, so don't hand them this Google sign-in.
       if (existing?.passwordHash && !existing.emailVerified) return "/login?error=verify-email"
@@ -64,6 +66,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   providers: [
     Google({ clientId: googleClientId, clientSecret: googleClientSecret }),
+    // Takes no input and can only ever sign in to the demo account.
+    Credentials({
+      id: "guest",
+      credentials: {},
+      async authorize(_, request) {
+        if (!(await allowAttempt(`guest:ip:${clientIp(request.headers)}`, 10, 60))) throw new RateLimited()
+        return resetGuest()
+      },
+    }),
     Credentials({
       credentials: { email: {}, password: {} },
       async authorize(raw, request) {

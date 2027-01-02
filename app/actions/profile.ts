@@ -2,6 +2,7 @@
 
 import { auth } from "@/auth"
 import { db } from "@/lib/db"
+import { GUEST_LOCKED, isGuestEmail } from "@/lib/guest-data"
 
 export type ProfileResult = { ok: true } | { ok: false; error: string }
 
@@ -14,6 +15,7 @@ export async function updateProfileAction(input: {
 }): Promise<ProfileResult> {
   const session = await auth()
   if (!session?.user?.id) return { ok: false, error: "You're signed out. Please log in again." }
+  if (isGuestEmail(session.user.email)) return { ok: false, error: GUEST_LOCKED }
 
   const name = input.name.trim()
   const phone = input.phone.trim()
