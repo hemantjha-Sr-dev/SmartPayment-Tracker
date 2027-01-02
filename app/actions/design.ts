@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { auth } from "@/auth"
 import { db } from "@/lib/db"
+import { GUEST_LOCKED, isGuestEmail } from "@/lib/guest-data"
 import { validateDesign, type InvoiceDesign } from "@/lib/invoice-design"
 
 const MAX_LOGO_CHARS = 700_000
@@ -11,8 +12,10 @@ const MAX_LOGO_CHARS = 700_000
 export async function saveDesignAction(
   input: InvoiceDesign & { logo: string }
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const userId = (await auth())?.user?.id
+  const session = await auth()
+  const userId = session?.user?.id
   if (!userId) return { ok: false, error: "You're signed out. Please log in again." }
+  if (isGuestEmail(session.user?.email)) return { ok: false, error: GUEST_LOCKED }
   const problem = validateDesign(input)
   if (problem) return { ok: false, error: problem }
   if (input.logo && (!/^data:image\//.test(input.logo) || input.logo.length > MAX_LOGO_CHARS))

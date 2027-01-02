@@ -10,7 +10,7 @@ import { db } from "@/lib/db"
 import { loginSchema, normalizeEmail, PASSWORD_MIN, validateSignup, type SignupErrors } from "@/lib/auth-validation"
 import { sendEmail } from "@/lib/email"
 import { googleClientId, googleClientSecret } from "@/lib/google-env"
-import { GUEST_BUSINESS, GUEST_DOMAIN, seedGuest } from "@/lib/guest-seed"
+import { isGuestEmail } from "@/lib/guest-data"
 import { allowAttempt, clientIp } from "@/lib/rate-limit"
 
 export type AuthResult = { ok: true } | { ok: false; error?: string; fields?: SignupErrors }
@@ -42,6 +42,8 @@ export async function signupAction(raw: {
   const { name, email, password, errors } = validateSignup(raw)
   if (Object.keys(errors).length) return { ok: false, fields: errors }
 
+  if (isGuestEmail(email)) return { ok: false, fields: { email: "This email is reserved for the demo account." } }
+
   try {
     if (await db.user.findUnique({ where: { email } }))
       return { ok: false, fields: { email: "An account with this email already exists." } }
@@ -65,44 +67,18 @@ export async function signupAction(raw: {
 }
 
 /**
- * Guest login: makes a throwaway account of its own (random email and password, sample clients and invoices)
- * and signs in to it with the normal credentials flow. Nothing is shared between guests, and no sign-in rule is bypassed.
+ * Guest login: signs in to the one shared demo account, which is refilled with sample data each time.
+ * The work and the rate limit are in the "guest" provider in auth.ts, so a direct POST is covered too.
  */
 export async function guestLoginAction(): Promise<AuthResult> {
   try {
-    // Each guest is a real row in the database, so cap how many one address can create.
-    if (!(await allowAttempt(`guest:ip:${clientIp(await headers())}`, 10, 60)))
-      return {
-        ok: false,
-        error:
-          "Too many guest sessions from your network. Try again in an hour.",
-      }
-
-    const email = `guest-${randomBytes(8).toString("hex")}@${GUEST_DOMAIN}`
-    const password = randomBytes(18).toString("hex")
-    const passwordHash = await bcrypt.hash(password, 10)
-    await db.$transaction(
-      async (tx) => {
-        const user = await tx.user.create({
-          data: {
-            name: "Guest",
-            email,
-            passwordHash,
-            business: { create: { email, ...GUEST_BUSINESS } },
-          },
-        })
-        await seedGuest(tx, user.id)
-      },
-      { timeout: 20_000 }
-    )
-    await signIn("credentials", { email, password, redirect: false })
+    await signIn("guest", { redirect: false })
     return { ok: true }
   } catch (e) {
+    if (e instanceof CredentialsSignin && e.code === "rate_limited")
+      return { ok: false, error: "Too many guest sessions from your network. Try again in an hour." }
     console.error("[auth] guest login failed:", e)
-    return {
-      ok: false,
-      error: "Couldn't start a guest session. Please try again.",
-    }
+    return { ok: false, error: "Couldn't start a guest session. Please try again." }
   }
 }
 
@@ -133,6 +109,7 @@ function appUrl() {
 export async function requestPasswordResetAction(rawEmail: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const email = normalizeEmail(rawEmail)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: "Enter a valid email address." }
+  if (isGuestEmail(email)) return { ok: true } // the demo account never gets a password
   try {
     const base = appUrl()
     if (

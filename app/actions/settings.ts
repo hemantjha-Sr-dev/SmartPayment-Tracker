@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { auth } from "@/auth"
 import { db } from "@/lib/db"
+import { GUEST_LOCKED, isGuestEmail } from "@/lib/guest-data"
 import { validateSettings, type SettingsFormValues } from "@/lib/settings-validation"
 
 export type SettingsResult = { ok: true } | { ok: false; error: string }
@@ -15,6 +16,7 @@ export async function saveSettingsAction(input: SettingsFormValues): Promise<Set
   const session = await auth()
   const userId = session?.user?.id
   if (!userId) return { ok: false, error: "You're signed out. Please log in again." }
+  if (isGuestEmail(session?.user?.email)) return { ok: false, error: GUEST_LOCKED }
 
   if (Object.keys(validateSettings(input)).length > 0)
     return { ok: false, error: "Fix the highlighted fields to save." }
